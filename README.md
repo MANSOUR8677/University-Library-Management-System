@@ -1,15 +1,16 @@
 # University Library Management System (ULMS)
 
-A comprehensive University Library Management System developed using Oracle SQL and PL/SQL to manage books, authors, members, staff, loans, reservations, fines, and payments.
+A comprehensive University Library Management System developed using Oracle SQL and PL/SQL to manage colleges, courses, books, authors, members, staff, loans, reservations, fines, and payments.
 
 ![Project Status](https://img.shields.io/badge/Status-Completed-brightgreen)
 ![Database](https://img.shields.io/badge/Database-sql-blue)
 ![normalization](https://img.shields.io/badge/normalization-3NF-orange)
+
 ## 1. Project Overview
 
 The University Library Management System (ULMS) is a relational database project designed to organize and manage university library operations.
 
-The system manages books, authors, categories, library branches, book copies, departments, staff, members, reservations, loans, fines, and payments.
+The system manages colleges, courses, books, authors, categories, library branches, book copies, departments, staff, members, reservations, loans, fines, and payments.
 
 The project follows a structured database development approach, covering database design, relational modeling, SQL implementation, and database programming using Oracle Database.
 
@@ -22,8 +23,10 @@ The project follows a structured database development approach, covering databas
 5. Database Normalization
 6. Physical Database Implementation
 7. SQL Queries and Database Programming
+
 ## 2. Key Features
 
+- College and academic course management
 - Book and author management
 - Book category management
 - Library branch management
@@ -40,9 +43,10 @@ The project follows a structured database development approach, covering databas
 - Stored Procedures and Functions
 - Database Views for organized data retrieval
 - Sample data for testing database operations
+
 ## 3. Database Design
 
-The ULMS database is designed using a relational database model consisting of 12 main tables.
+The ULMS database is designed using a relational database model consisting of 14 main tables.
 
 ### Database Tables
 
@@ -53,18 +57,22 @@ The ULMS database is designed using a relational database model consisting of 12
 | 3 | BOOKS | Stores book details |
 | 4 | BRANCHES | Stores library branch information |
 | 5 | BOOK_COPIES | Manages physical book copies |
-| 6 | DEPARTMENTS | Stores university departments |
-| 7 | STAFF | Stores library staff information |
-| 8 | MEMBERS | Stores library member information |
-| 9 | RESERVATIONS | Manages book reservations |
-| 10 | LOANS | Records borrowing and return transactions |
-| 11 | FINES | Manages fines associated with loans |
-| 12 | PAYMENTS | Records fine payment transactions |
+| 6 | COLLEGES | Stores university college information |
+| 7 | COURSES | Stores academic courses linked to colleges and textbooks |
+| 8 | DEPARTMENTS | Stores university departments |
+| 9 | STAFF | Stores library staff information |
+| 10 | MEMBERS | Stores library member information |
+| 11 | RESERVATIONS | Manages book reservations |
+| 12 | LOANS | Records borrowing and return transactions |
+| 13 | FINES | Manages fines associated with loans |
+| 14 | PAYMENTS | Records fine payment transactions |
 
 ### Entity Relationship Diagram (ERD)
 
-The ERD illustrates the database entities, attributes, primary keys, foreign keys, and relationships between the 12 tables.
+The ERD illustrates the database entities, attributes, primary keys, foreign keys, and relationships between the 14 tables.
+
 ![University Library Management System ER Diagram](ULMS_ER.jpeg)
+
 ## 4. Relationships & Cardinality
 
 The database uses Primary Keys and Foreign Keys to establish relationships between its tables and maintain referential integrity.
@@ -78,6 +86,8 @@ The database uses Primary Keys and Foreign Keys to establish relationships betwe
 | BOOKS | BOOK_COPIES | One-to-Many (1:N) |
 | BRANCHES | BOOK_COPIES | One-to-Many (1:N) |
 | BRANCHES | STAFF | One-to-Many (1:N) |
+| COLLEGES | COURSES | One-to-Many (1:N) |
+| BOOKS | COURSES | One-to-Many (1:N) |
 | DEPARTMENTS | MEMBERS | One-to-Many (1:N) |
 | MEMBERS | RESERVATIONS | One-to-Many (1:N) |
 | BOOKS | RESERVATIONS | One-to-Many (1:N) |
@@ -94,7 +104,8 @@ The database uses Primary Keys and Foreign Keys to establish relationships betwe
 - Foreign Keys connect related tables.
 - Referential integrity prevents invalid references between records.
 - Database constraints help maintain data consistency.
-- ## 5. Normalization Process
+
+## 5. Normalization Process
 
 Database normalization is used to organize relational tables, reduce unnecessary data redundancy, and maintain data integrity.
 
@@ -133,6 +144,7 @@ The database design applies Third Normal Form principles by separating independe
 - AUTHORS stores author details separately from BOOKS.
 - CATEGORIES stores category details separately from BOOKS.
 - BRANCHES stores branch information separately from BOOK_COPIES.
+- COLLEGES stores college details separately from COURSES.
 - DEPARTMENTS stores department information separately from MEMBERS.
 
 Foreign keys connect these tables without unnecessarily duplicating the descriptive information of related entities.
@@ -156,19 +168,22 @@ SELECT * FROM booksCatalogView;
 SELECT * FROM bookCopiesBranchView;
 SELECT * FROM memberLoansView;
 SELECT * FROM finesPaymentsAuditView;
+SELECT * FROM collegeCoursesBooksView;
 EXEC displayActiveMembers;
 SELECT getBranchDetails(1) AS branchDetails FROM dual;
-```
-## 7. Use Case Overview 
+
+## 7. Use Case Overview
 
 This section outlines the main operations supported by the University Library Management System.
+
 ### Main Actors
 
-- **Library Staff:** Manages books, book copies, members, loans, reservations, fines, and payments.
+- **Library Staff:** Manages colleges, courses, books, book copies, members, loans, reservations, fines, and payments.
 - **Library Members:** Participate in book reservation and borrowing operations.
 
 ### Main Use Cases
 
+- Manage Colleges and Academic Courses
 - Manage Books and Authors
 - Manage Book Categories
 - Manage Library Branches
@@ -178,6 +193,7 @@ This section outlines the main operations supported by the University Library Ma
 - Process Book Loans and Returns
 - Manage Fines and Payments
 - Retrieve Library Information
+
 ## 8. Technology Stack
 
 | Technology | Purpose |
@@ -185,7 +201,7 @@ This section outlines the main operations supported by the University Library Ma
 | Oracle Database | Relational Database Management System |
 | Oracle SQL | Database creation and data manipulation |
 | PL/SQL | Stored Procedures, Functions, and Triggers |
-| Oracle Live SQL | Database development and execution environment |
+| Oracle FreeSQL / SQL Developer | Database development and execution environment |
 | GitHub | Project version control and documentation |
 
 ## 9. Repository Structure
@@ -200,9 +216,9 @@ University-Library-Management-System/
 ├── README.md
 └── LICENSE
 ```
-## 10. Author
+## 10. Authors
 
-**GitHub:** [ibra-swar](https://github.com/ibra-swar)
+**GitHub:** [MANSOUR8677](https://github.com/MANSOUR8677) | [ibra-swar](https://github.com/ibra-swar)
 
 **Project:** University Library Management System (ULMS)
 
