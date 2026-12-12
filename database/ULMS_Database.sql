@@ -1,5 +1,20 @@
-
+SET DEFINE OFF;
 SET SERVEROUTPUT ON;
+
+--
+BEGIN
+    FOR t IN (
+        SELECT table_name FROM user_tables
+        WHERE table_name IN (
+            'PAYMENTS', 'FINES', 'LOANS', 'RESERVATIONS', 'COURSES',
+            'MEMBERS', 'STAFF', 'BOOK_COPIES', 'BRANCHES',
+            'DEPARTMENTS', 'BOOKS', 'CATEGORIES', 'AUTHORS'
+        )
+    ) LOOP
+        EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS';
+    END LOOP;
+END;
+/
 
 -- 1. AUTHORS
 CREATE TABLE AUTHORS (
@@ -158,6 +173,19 @@ CREATE TABLE PAYMENTS (
         REFERENCES FINES(fineID),
     CONSTRAINT paymentsStaffFK FOREIGN KEY (staffID)
         REFERENCES STAFF(staffID)
+);
+
+-- 13. COURSES
+CREATE TABLE COURSES (
+    courseID    NUMBER(6) PRIMARY KEY,
+    courseCode  VARCHAR2(20) NOT NULL UNIQUE,
+    courseName  VARCHAR2(120) NOT NULL,
+    deptID      NUMBER(4) NOT NULL,
+    bookID      NUMBER(8),
+    CONSTRAINT coursesFK1 FOREIGN KEY (deptID)
+        REFERENCES DEPARTMENTS(deptID),
+    CONSTRAINT coursesFK2 FOREIGN KEY (bookID)
+        REFERENCES BOOKS(bookID)
 );
 
 -- Insertion procedures
@@ -332,7 +360,20 @@ BEGIN
 END;
 /
 
--- Keep physical copy status in sync with its loan.
+CREATE OR REPLACE PROCEDURE coursesInsert (
+    pcourseID   COURSES.courseID%TYPE,
+    pcourseCode COURSES.courseCode%TYPE,
+    pcourseName COURSES.courseName%TYPE,
+    pdeptID     COURSES.deptID%TYPE,
+    pbookID     COURSES.bookID%TYPE
+) AS
+BEGIN
+    INSERT INTO COURSES (courseID, courseCode, courseName, deptID, bookID)
+    VALUES (pcourseID, pcourseCode, pcourseName, pdeptID, pbookID);
+END;
+/
+
+-- Trigger
 CREATE OR REPLACE TRIGGER trg_updateCopyStatusOnLoan
 AFTER INSERT OR UPDATE ON LOANS
 FOR EACH ROW
@@ -354,21 +395,31 @@ BEGIN
     authorsInsert(104, 'Raghu Ramakrishnan', 'Indian', 1960, 'Database Management Systems');
     authorsInsert(105, 'Hector Garcia-Molina', 'Mexican', 1953, 'Database Implementation');
 
-    categoriesInsert(10, 'Database Systems', '005.74', 'Relational Modeling & Oracle SQL');
-    categoriesInsert(20, 'Computer Architecture', '004.22', 'Digital Logic & Processors');
-    categoriesInsert(30, 'Artificial Intelligence', '006.3', 'Machine Learning & Neural Nets');
-    categoriesInsert(40, 'Computer Networks', '004.6', 'Protocols & Network Security');
-    categoriesInsert(50, 'Software Engineering', '005.1', 'Agile & System Design');
+    categoriesInsert(10, 'Database Systems', '005.74', 'Relational Modeling and Oracle SQL');
+    categoriesInsert(20, 'Computer Architecture', '004.22', 'Digital Logic and Processors');
+    categoriesInsert(30, 'Artificial Intelligence', '006.3', 'Machine Learning and Neural Nets');
+    categoriesInsert(40, 'Computer Networks', '004.6', 'Protocols and Network Security');
+    categoriesInsert(50, 'Software Engineering', '005.1', 'Agile and System Design');
 
     branchesInsert(1, 'Central Library - Main Campus', 'Al Maarefah Road, Jazan', '017-3295000', 'Sun-Thu 07:30-20:00');
-    branchesInsert(2, 'Engineering & CS Library', 'Building 14, Engineering Complex', '017-3295120', 'Sun-Thu 08:00-17:00');
+    branchesInsert(2, 'Engineering and CS Library', 'Building 14, Engineering Complex', '017-3295120', 'Sun-Thu 08:00-17:00');
     branchesInsert(3, 'Medical Sciences Library', 'Health Campus, Jazan', '017-3295200', 'Sun-Thu 08:00-18:00');
     branchesInsert(4, 'Science College Library', 'Building 08, North Campus', '017-3295310', 'Sun-Thu 08:00-16:00');
 
-    departmentsInsert(1, 'Computer Science', 'College of Engineering and Computer Science', 'ENG-B1');
-    departmentsInsert(2, 'Information Systems', 'College of Engineering and Computer Science', 'ENG-B2');
-    departmentsInsert(3, 'Computer Engineering', 'College of Engineering and Computer Science', 'ENG-B3');
-    departmentsInsert(4, 'Electrical Engineering', 'College of Engineering and Computer Science', 'ENG-B4');
+    departmentsInsert(1,  'Computer Science',         'College of Engineering and Computer Science', 'ENG-B1');
+    departmentsInsert(2,  'Information Systems',      'College of Engineering and Computer Science', 'ENG-B2');
+    departmentsInsert(3,  'Computer Engineering',     'College of Engineering and Computer Science', 'ENG-B3');
+    departmentsInsert(4,  'Electrical Engineering',   'College of Engineering and Computer Science', 'ENG-B4');
+    departmentsInsert(5,  'Mathematics',              'College of Science',                        'SCI-B1');
+    departmentsInsert(6,  'Physics',                  'College of Science',                        'SCI-B2');
+    departmentsInsert(7,  'Arabic Language',          'College of Arts and Humanities',            'ART-B1');
+    departmentsInsert(8,  'English Language',         'College of Arts and Humanities',            'ART-B2');
+    departmentsInsert(9,  'Islamic Studies',          'College of Sharia and Law',                 'SHR-B1');
+    departmentsInsert(10, 'Medicine and Surgery',     'College of Medicine',                       'MED-B1');
+    departmentsInsert(11, 'Pharmacy',                 'College of Pharmacy',                       'PHM-B1');
+    departmentsInsert(12, 'Nursing',                  'College of Nursing',                        'NUR-B1');
+    departmentsInsert(13, 'Business Administration',  'College of Business Administration',        'BUS-B1');
+    departmentsInsert(14, 'Architecture',             'College of Architecture and Design',        'ARC-B1');
 
     booksInsert(1001, '978-0133970777', 'Fundamentals of Database Systems', 'Pearson', 2016, '7th', 101, 10);
     booksInsert(1002, '978-0078022159', 'Database System Concepts', 'McGraw-Hill', 2019, '7th', 102, 10);
@@ -404,6 +455,74 @@ BEGIN
     finesInsert(9002, 70.00, 'Overdue 14 Days', DATE '2026-12-03', 'UNPAID', 8003);
 
     paymentsInsert(9501, 25.00, DATE '2026-12-02', 'MADA', 'REC-2026-009501', 9001, 202);
+
+    -- College of Sharia and Law
+    coursesInsert(101, 'ISLM-101', 'Islamic Culture 1', 9, 1001);
+    coursesInsert(301, 'ISLM-102', 'Islamic Culture 2', 9, 1001);
+
+    -- College of Arts and Humanities
+    coursesInsert(102, 'ENG-101',  'English Language 1', 8, 1001);
+    coursesInsert(105, 'ARAB-102', 'Arabic Editing', 7, 1001);
+    coursesInsert(201, 'ENG-102',  'English Language 2', 8, 1001);
+
+    -- College of Science
+    coursesInsert(103, 'MATH-105', 'Differential Calculus', 5, 1001);
+    coursesInsert(202, 'MATH-106', 'Matrix Algebra', 5, 1001);
+    coursesInsert(203, 'MATH-107', 'Discrete Mathematics', 5, 1001);
+    coursesInsert(302, 'PHYS-204', 'Fundamentals of Physics 1', 6, 1002);
+    coursesInsert(304, 'MATH-246', 'Graph Theory and its Applications', 5, 1001);
+    coursesInsert(305, 'MATH-234', 'Calculus 2', 5, 1001);
+    coursesInsert(401, 'PHYS-205', 'Fundamentals of Physics 2', 6, 1002);
+    coursesInsert(403, 'MATH-326', 'Linear Algebra', 5, 1001);
+    coursesInsert(502, 'MATH-262', 'Statistics and Probability', 5, 1001);
+
+    -- College of Business Administration
+    coursesInsert(1002, 'NET-573', 'Entrepreneurship', 13, 1005);
+
+    -- College of Engineering and Computer Science
+    coursesInsert(104,  'COMP-111', 'Introduction to Computing', 1, 1001);
+    coursesInsert(204,  'CS-112',   'Programming 1', 1, 1001);
+    coursesInsert(303,  'CS-213',   'Programming 2', 1, 1001);
+    coursesInsert(402,  'NET-212',  'Operating Systems Architecture', 3, 1003);
+    coursesInsert(404,  'NET-211',  'Computer Organization and Architecture', 3, 1003);
+    coursesInsert(405,  'NET-233',  'Logic Design', 3, 1003);
+    coursesInsert(501,  'IS-211',   'Database Concepts and Design', 2, 1001);
+    coursesInsert(503,  'NET-313',  'Computer Networks', 3, 1003);
+    coursesInsert(504,  'NET-322',  'Data Structures and Network Algorithms', 3, 1003);
+    coursesInsert(505,  'NET-331',  'Signals and Systems', 3, 1003);
+    coursesInsert(506,  'NET-334',  'Electric Circuits 1', 3, 1004);
+    coursesInsert(601,  'NET-321',  'Microprocessors and Assembly Language', 3, 1003);
+    coursesInsert(602,  'NET-323',  'Advanced Programming', 3, 1001);
+    coursesInsert(603,  'NET-341',  'Data Communications 1', 3, 1003);
+    coursesInsert(604,  'NET-353',  'Network Architecture and Design', 3, 1003);
+    coursesInsert(605,  'NET-335',  'Electric Circuits 2', 3, 1004);
+    coursesInsert(701,  'NET-432',  'Introduction to Communication Systems', 3, 1003);
+    coursesInsert(702,  'NET-452',  'Network Operating Systems', 3, 1003);
+    coursesInsert(703,  'NET-442',  'Data Communications 2', 3, 1003);
+    coursesInsert(704,  'NET-454',  'Mobile Network Technologies', 3, 1003);
+    coursesInsert(705,  'NET-451',  'Advanced Network Infrastructure Technologies', 3, 1003);
+    coursesInsert(706,  'NET-461',  'Cryptography', 3, 1005);
+    coursesInsert(801,  'IS-322',   'Software Engineering', 2, 1005);
+    coursesInsert(802,  'NET-443',  'Network Protocols', 3, 1003);
+    coursesInsert(803,  'NET-455',  'Internet of Things (IoT)', 3, 1003);
+    coursesInsert(804,  'NET-444',  'Distributed Systems', 3, 1005);
+    coursesInsert(805,  'NET-401',  'Elective Course 1', 3, 1003);
+    coursesInsert(806,  'NET-476',  'Data Analysis', 3, 1002);
+    coursesInsert(901,  'NET-524',  'Cooperative Training', 3, 1003);
+    coursesInsert(902,  'NET-562',  'Network Security', 3, 1005);
+    coursesInsert(903,  'NET-571',  'Network Programming', 3, 1003);
+    coursesInsert(904,  'NET-574',  'Graduation Project (Stage 1)', 3, 1005);
+    coursesInsert(905,  'NET-402',  'Elective Course 2', 3, 1003);
+    coursesInsert(1001, 'NET-572',  'Computer Ethics', 3, 1005);
+    coursesInsert(1003, 'NET-503',  'Elective Course 3', 3, 1003);
+    coursesInsert(1004, 'NET-575',  'Graduation Project (Stage 2)', 3, 1005);
+
+    -- Health and Architecture Colleges
+    coursesInsert(1101, 'MED-201',  'Human Anatomy', 10, 1004);
+    coursesInsert(1102, 'PHM-205',  'Pharmacology I', 11, 1005);
+    coursesInsert(1103, 'NUR-102',  'Fundamentals of Nursing', 12, 1001);
+    coursesInsert(1104, 'ARC-110',  'Architectural Design I', 14, 1003);
+
     COMMIT;
 END;
 /
@@ -439,6 +558,17 @@ FROM FINES f
 JOIN LOANS l ON l.loanID = f.loanID
 JOIN MEMBERS m ON m.memberID = l.memberID
 LEFT JOIN PAYMENTS p ON p.fineID = f.fineID;
+
+CREATE OR REPLACE VIEW collegeCoursesBooksView AS
+SELECT d.collegeName AS College,
+       d.deptName    AS Department,
+       c.courseCode  AS Course_Code,
+       c.courseName  AS Course_Name,
+       b.title       AS Textbook
+FROM COURSES c
+INNER JOIN DEPARTMENTS d ON c.deptID = d.deptID
+LEFT JOIN BOOKS b ON c.bookID = b.bookID
+ORDER BY d.collegeName, c.courseCode;
 
 -- Cursor-based report of active members
 CREATE OR REPLACE PROCEDURE displayActiveMembers AS
@@ -483,126 +613,11 @@ SELECT * FROM booksCatalogView;
 SELECT * FROM bookCopiesBranchView;
 SELECT * FROM memberLoansView;
 SELECT * FROM finesPaymentsAuditView;
-EXEC displayActiveMembers;
-SELECT getBranchDetails(1) AS branchDetails FROM dual;
+SELECT * FROM collegeCoursesBooksView;
 
-
--- departments
-EXEC departmentsInsert(5,  'Mathematics',               'College of Science',                        'SCI-B1');
-EXEC departmentsInsert(6,  'Physics',                   'College of Science',                        'SCI-B2');
-EXEC departmentsInsert(7,  'Arabic Language',           'College of Arts and Humanities',            'ART-B1');
-EXEC departmentsInsert(8,  'English Language',          'College of Arts and Humanities',            'ART-B2');
-EXEC departmentsInsert(9,  'Islamic Studies',           'College of Sharia and Law',                 'SHR-B1');
-EXEC departmentsInsert(10, 'Medicine and Surgery',      'College of Medicine',                       'MED-B1');
-EXEC departmentsInsert(11, 'Pharmacy',                  'College of Pharmacy',                       'PHM-B1');
-EXEC departmentsInsert(12, 'Nursing',                   'College of Nursing',                        'NUR-B1');
-EXEC departmentsInsert(13, 'Business Administration',   'College of Business Administration',        'BUS-B1');
-EXEC departmentsInsert(14, 'Architecture',              'College of Architecture and Design',        'ARC-B1');
-
---course
-CREATE TABLE COURSES (
-    courseID    NUMBER(6) PRIMARY KEY,
-    courseCode  VARCHAR2(20) NOT NULL UNIQUE,
-    courseName  VARCHAR2(120) NOT NULL,
-    deptID      NUMBER(4) NOT NULL,
-    bookID      NUMBER(8),
-    CONSTRAINT coursesFK1 FOREIGN KEY (deptID) REFERENCES DEPARTMENTS(deptID),
-    CONSTRAINT coursesFK2 FOREIGN KEY (bookID) REFERENCES BOOKS(bookID)
-);
-
-CREATE OR REPLACE PROCEDURE coursesInsert (
-    pcourseID   COURSES.courseID%TYPE,
-    pcourseCode COURSES.courseCode%TYPE,
-    pcourseName COURSES.courseName%TYPE,
-    pdeptID     COURSES.deptID%TYPE,
-    pbookID     COURSES.bookID%TYPE
-) AS
 BEGIN
-    INSERT INTO COURSES VALUES (pcourseID, pcourseCode, pcourseName, pdeptID, pbookID);
-    COMMIT;
-    DBMS_OUTPUT.PUT_LINE('RECORD OF COURSE ' || pcourseCode || ' INSERTED SUCCESSFULLY ....!');
-EXCEPTION WHEN OTHERS THEN
-    DBMS_OUTPUT.PUT_LINE('UNEXPECTED ERRORS HAPPENED ' || SQLERRM);
+    displayActiveMembers;
 END;
 /
 
--- College of Sharia and Law
-EXEC coursesInsert(101, 'ISLM-101', 'Islamic Culture 1', 9, 1001);
-EXEC coursesInsert(301, 'ISLM-102', 'Islamic Culture 2', 9, 1001);
-
--- College of Arts and Humanities
-EXEC coursesInsert(102, 'ENG-101',  'English Language 1', 8, 1001);
-EXEC coursesInsert(105, 'ARAB-102', 'Arabic Editing', 7, 1001);
-EXEC coursesInsert(201, 'ENG-102',  'English Language 2', 8, 1001);
-
--- College of Science
-EXEC coursesInsert(103, 'MATH-105', 'Differential Calculus', 5, 1001);
-EXEC coursesInsert(202, 'MATH-106', 'Matrix Algebra', 5, 1001);
-EXEC coursesInsert(203, 'MATH-107', 'Discrete Mathematics', 5, 1001);
-EXEC coursesInsert(302, 'PHYS-204', 'Fundamentals of Physics 1', 6, 1002);
-EXEC coursesInsert(304, 'MATH-246', 'Graph Theory and its Applications', 5, 1001);
-EXEC coursesInsert(305, 'MATH-234', 'Calculus 2', 5, 1001);
-EXEC coursesInsert(401, 'PHYS-205', 'Fundamentals of Physics 2', 6, 1002);
-EXEC coursesInsert(403, 'MATH-326', 'Linear Algebra', 5, 1001);
-EXEC coursesInsert(502, 'MATH-262', 'Statistics and Probability', 5, 1001);
-
--- College of Business Administration
-EXEC coursesInsert(1002, 'NET-573', 'Entrepreneurship', 13, 1005);
-
--- College of Engineering and Computer Science
-EXEC coursesInsert(104,  'COMP-111', 'Introduction to Computing', 1, 1001);
-EXEC coursesInsert(204,  'CS-112',   'Programming 1', 1, 1001);
-EXEC coursesInsert(303,  'CS-213',   'Programming 2', 1, 1001);
-EXEC coursesInsert(402,  'NET-212',  'Operating Systems Architecture', 3, 1003);
-EXEC coursesInsert(404,  'NET-211',  'Computer Organization and Architecture', 3, 1003);
-EXEC coursesInsert(405,  'NET-233',  'Logic Design', 3, 1003);
-EXEC coursesInsert(501,  'IS-211',   'Database Concepts and Design', 2, 1001);
-EXEC coursesInsert(503,  'NET-313',  'Computer Networks', 3, 1003);
-EXEC coursesInsert(504,  'NET-322',  'Data Structures and Network Algorithms', 3, 1003);
-EXEC coursesInsert(505,  'NET-331',  'Signals and Systems', 3, 1003);
-EXEC coursesInsert(506,  'NET-334',  'Electric Circuits 1', 3, 1004);
-EXEC coursesInsert(601,  'NET-321',  'Microprocessors and Assembly Language', 3, 1003);
-EXEC coursesInsert(602,  'NET-323',  'Advanced Programming', 3, 1001);
-EXEC coursesInsert(603,  'NET-341',  'Data Communications 1', 3, 1003);
-EXEC coursesInsert(604,  'NET-353',  'Network Architecture and Design', 3, 1003);
-EXEC coursesInsert(605,  'NET-335',  'Electric Circuits 2', 3, 1004);
-EXEC coursesInsert(701,  'NET-432',  'Introduction to Communication Systems', 3, 1003);
-EXEC coursesInsert(702,  'NET-452',  'Network Operating Systems', 3, 1003);
-EXEC coursesInsert(703,  'NET-442',  'Data Communications 2', 3, 1003);
-EXEC coursesInsert(704,  'NET-454',  'Mobile Network Technologies', 3, 1003);
-EXEC coursesInsert(705,  'NET-451',  'Advanced Network Infrastructure Technologies', 3, 1003);
-EXEC coursesInsert(706,  'NET-461',  'Cryptography', 3, 1005);
-EXEC coursesInsert(801,  'IS-322',   'Software Engineering', 2, 1005);
-EXEC coursesInsert(802,  'NET-443',  'Network Protocols', 3, 1003);
-EXEC coursesInsert(803,  'NET-455',  'Internet of Things (IoT)', 3, 1003);
-EXEC coursesInsert(804,  'NET-444',  'Distributed Systems', 3, 1005);
-EXEC coursesInsert(805,  'NET-401',  'Elective Course 1', 3, 1003);
-EXEC coursesInsert(806,  'NET-476',  'Data Analysis', 3, 1002);
-EXEC coursesInsert(901,  'NET-524',  'Cooperative Training', 3, 1003);
-EXEC coursesInsert(902,  'NET-562',  'Network Security', 3, 1005);
-EXEC coursesInsert(903,  'NET-571',  'Network Programming', 3, 1003);
-EXEC coursesInsert(904,  'NET-574',  'Graduation Project (Stage 1)', 3, 1005);
-EXEC coursesInsert(905,  'NET-402',  'Elective Course 2', 3, 1003);
-EXEC coursesInsert(1001, 'NET-572',  'Computer Ethics', 3, 1005);
-EXEC coursesInsert(1003, 'NET-503',  'Elective Course 3', 3, 1003);
-EXEC coursesInsert(1004, 'NET-575',  'Graduation Project (Stage 2)', 3, 1005);
-
--- College of (Medicine , Pharmacy , Nursing , Architecture and Design)
-EXEC coursesInsert(1101, 'MED-201',  'Human Anatomy', 10, 1004);
-EXEC coursesInsert(1102, 'PHM-205',  'Pharmacology I', 11, 1005);
-EXEC coursesInsert(1103, 'NUR-102',  'Fundamentals of Nursing', 12, 1001);
-EXEC coursesInsert(1104, 'ARC-110',  'Architectural Design I', 14, 1003);
-
--- 
-CREATE OR REPLACE VIEW collegeCoursesBooksView AS
-SELECT d.collegeName AS College,
-       d.deptName    AS Department,
-       c.courseCode  AS Course_Code,
-       c.courseName  AS Course_Name,
-       b.title       AS Textbook
-FROM COURSES c
-INNER JOIN DEPARTMENTS d ON c.deptID = d.deptID
-LEFT JOIN BOOKS b ON c.bookID = b.bookID
-ORDER BY d.collegeName, c.courseCode;
-
-SELECT * FROM collegeCoursesBooksView;
+SELECT getBranchDetails(1) AS branchDetails FROM dual;
