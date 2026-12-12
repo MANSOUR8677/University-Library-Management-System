@@ -4,11 +4,12 @@
 
 The University Library Management System (ULMS) is a database project developed to manage and organize the operations of a university library using Oracle Database and PL/SQL.
 
-The system provides an organized way to manage books, authors, categories, library branches, staff, members, reservations, loans, fines, and payments.
+The system provides an organized way to manage colleges, courses, books, authors, categories, library branches, staff, members, reservations, loans, fines, and payments.
 
 ## 2. Project Objectives
 
 - Organize and manage library information.
+- Link university colleges and academic courses with their required textbooks.
 - Store and retrieve book records efficiently.
 - Manage library members and staff.
 - Track book borrowing and return operations.
@@ -21,12 +22,12 @@ The system provides an organized way to manage books, authors, categories, libra
 - Oracle Database
 - Oracle SQL
 - PL/SQL
-- Oracle Live SQL
+- Oracle FreeSQL / Oracle SQL Developer
 - GitHub
 
 ## 4. Database Structure
 
-The database consists of 12 main tables:
+The database consists of 14 main tables:
 
 | Table | Description |
 |---|---|
@@ -35,6 +36,8 @@ The database consists of 12 main tables:
 | BOOKS | Stores book details. |
 | BRANCHES | Stores library branch information. |
 | BOOK_COPIES | Tracks individual book copies. |
+| COLLEGES | Stores university college information. |
+| COURSES | Stores academic course details and links them to colleges and textbooks. |
 | DEPARTMENTS | Stores department information. |
 | STAFF | Stores library staff information. |
 | MEMBERS | Stores library member information. |
@@ -42,9 +45,10 @@ The database consists of 12 main tables:
 | LOANS | Records borrowing and return transactions. |
 | FINES | Stores overdue fines. |
 | PAYMENTS | Records fine payments. |
+
 ### Database Relationships
 
-The database uses Primary Keys (PK) and Foreign Keys (FK) to establish relationships between the 12 tables.
+The database uses Primary Keys (PK) and Foreign Keys (FK) to establish relationships between the 14 tables.
 
 | Parent Table | Child Table | Relationship |
 |---|---|---|
@@ -53,6 +57,8 @@ The database uses Primary Keys (PK) and Foreign Keys (FK) to establish relations
 | BOOKS | BOOK_COPIES | One-to-Many (1:N) |
 | BRANCHES | BOOK_COPIES | One-to-Many (1:N) |
 | BRANCHES | STAFF | One-to-Many (1:N) |
+| COLLEGES | COURSES | One-to-Many (1:N) |
+| BOOKS | COURSES | One-to-Many (1:N) |
 | DEPARTMENTS | MEMBERS | One-to-Many (1:N) |
 | MEMBERS | RESERVATIONS | One-to-Many (1:N) |
 | BOOKS | RESERVATIONS | One-to-Many (1:N) |
@@ -71,6 +77,10 @@ These relationships help maintain referential integrity and organize the data ac
 - Add and manage books.
 - Organize books by category and author.
 - Track individual book copies.
+
+### College & Course Management
+- Store university colleges and academic courses.
+- Link courses to their respective colleges and required textbooks.
 
 ### Member Management
 - Store member information.
@@ -107,15 +117,18 @@ The project uses Oracle SQL and PL/SQL features, including:
 - Views.
 - Cursor-based operations.
 - SQL Queries.
+
 ### Stored Procedures
 
-The database includes 12 insertion procedures, one for each main table:
+The database includes 14 insertion procedures, one for each main table:
 
 - authorsInsert
 - categoriesInsert
 - booksInsert
 - branchesInsert
 - bookCopiesInsert
+- collegesInsert
+- coursesInsert
 - departmentsInsert
 - staffInsert
 - membersInsert
@@ -134,7 +147,7 @@ Additional procedure:
 
 ### Database Views
 
-The project includes four views:
+The project includes five views:
 
 | View Name | Purpose |
 |---|---|
@@ -142,16 +155,18 @@ The project includes four views:
 | bookCopiesBranchView | Displays book copies and their library branches. |
 | memberLoansView | Displays member borrowing transactions. |
 | finesPaymentsAuditView | Displays fines and related payment information. |
+| collegeCoursesBooksView | Displays colleges, their courses, and assigned textbooks. |
 
 ### Database Trigger
 
 - trg_updateCopyStatusOnLoan: Automatically updates the physical book copy status when a loan is inserted or updated.
+
 ## 7. Entity Relationship Diagram (ERD)
 
 The Entity Relationship Diagram (ERD) represents the conceptual database structure of the University Library Management System.
 
 It illustrates:
-- The 12 database entities.
+- The 14 database entities.
 - Entity attributes.
 - Primary Keys (PK).
 - Foreign Keys (FK).
@@ -160,6 +175,7 @@ It illustrates:
 The ERD is available in the repository as `ULMS_ER.jpeg`.
 
 ![University Library Management System ER Diagram](ULMS_ER.jpeg)
+
 ## 8. Database Constraints
 
 The ULMS database uses different integrity constraints to maintain data accuracy and consistency.
@@ -174,7 +190,7 @@ Foreign Keys establish relationships between related tables and prevent invalid 
 Required attributes are defined using NOT NULL to prevent missing values.
 
 ### UNIQUE Constraints
-Unique constraints prevent duplicate values in important fields such as ISBN, email, barcode, and receipt number.
+Unique constraints prevent duplicate values in important fields such as ISBN, email, barcode, course code, and receipt number.
 
 ### CHECK Constraints
 Check constraints validate data values, including:
@@ -189,6 +205,7 @@ Check constraints validate data values, including:
 
 ### DEFAULT Constraints
 Default values are used for selected fields, including dates and record statuses.
+
 ## 9. Database Implementation
 
 The database is implemented using Oracle SQL and PL/SQL.
@@ -203,12 +220,11 @@ The main SQL script includes:
 
 ## 10. How to Run the Project
 
-1. Open Oracle Live SQL.
-2. Sign in to your Oracle account.
-3. Open the SQL Worksheet.
-4. Copy the contents of `database/ULMS_Database.sql`.
-5. Execute the script.
-6. Run the provided queries to test the database.
+1. Open Oracle FreeSQL (`freesql.com`) or Oracle SQL Developer.
+2. Open the SQL Worksheet.
+3. Copy the contents of the main SQL script (`ULMS_Database.sql`).
+4. Execute the entire script (`Run Script` / `F5`).
+5. Run the provided queries to verify the views, procedures, and functions.
 
 ## 11. Project Purpose
 
