@@ -640,3 +640,68 @@ END;
 SELECT * FROM COLLEGES;
 SELECT * FROM collegeCoursesBooksView;
 SELECT * FROM bookCopiesBranchView;
+SELECT * FROM booksCatalogView;
+SELECT * FROM memberLoansView;
+SELECT * FROM finesPaymentsAuditView;
+
+SELECT * FROM collegeCoursesBooksView
+WHERE COLLEGE = 'College of Engineering and Computer Science';
+
+SELECT * FROM collegeCoursesBooksView
+WHERE COLLEGE = 'College of Science';
+
+SELECT * FROM collegeCoursesBooksView
+WHERE COLLEGE = 'College of Arts and Humanities';
+
+SELECT * FROM collegeCoursesBooksView
+WHERE COLLEGE = 'College of Business Administration';
+
+SELECT * FROM collegeCoursesBooksView
+WHERE COLLEGE = 'College of Architecture and Planning';
+
+SELECT * FROM bookCopiesBranchView WHERE copyStatus = 'AVAILABLE';
+SELECT * FROM bookCopiesBranchView WHERE copyStatus <> 'AVAILABLE';
+
+SELECT * FROM memberLoansView
+WHERE loanStatus IN ('ACTIVE', 'OVERDUE');
+
+SELECT * FROM finesPaymentsAuditView
+WHERE fineStatus = 'UNPAID';
+
+SELECT * FROM finesPaymentsAuditView;
+
+SELECT 
+    b.bookID AS Book_ID,
+    b.title  AS Textbook_Title,
+    COUNT(c.courseID) AS Total_Courses
+FROM BOOKS b
+LEFT JOIN COURSES c ON b.bookID = c.bookID
+GROUP BY b.bookID, b.title
+ORDER BY COUNT(c.courseID) DESC;
+
+SELECT 
+    fineStatus      AS Fine_Status,
+    COUNT(*)        AS Total_Fines,
+    SUM(fineAmount) AS Total_Amount_SAR
+FROM FINES
+GROUP BY fineStatus
+ORDER BY fineStatus;
+
+SELECT 
+    d.deptID          AS Dept_ID,
+    d.deptName        AS Department_Name,
+    COUNT(m.memberID) AS Total_Members
+FROM DEPARTMENTS d
+LEFT JOIN MEMBERS m ON d.deptID = m.deptID
+GROUP BY d.deptID, d.deptName
+ORDER BY COUNT(m.memberID) DESC, d.deptID;
+
+SELECT getBranchDetails(1) AS Branch_1_Details,
+       getBranchDetails(2) AS Branch_2_Details
+FROM dual;
+
+SET SERVEROUTPUT ON;
+BEGIN
+    displayActiveMembers;
+END;
+/
