@@ -408,26 +408,26 @@ END;
 -- Sample data
 BEGIN
     -- Authors across all academic disciplines
-    authorsInsert(101, 'Ramez Elmasri',           'American', 1950, 'Database Systems Co-Author');
-    authorsInsert(102, 'Abraham Silberschatz',    'American', 1952, 'Operating Systems & Database Author');
-    authorsInsert(103, 'Andrew S. Tanenbaum',     'American', 1944, 'Computer Networks & Architecture Specialist');
-    authorsInsert(104, 'Behrouz A. Forouzan',     'Iranian',  1944, 'Data Communications and Networking Author');
-    authorsInsert(105, 'M. Morris Mano',          'American', 1927, 'Digital Logic and Computer Design Author');
-    authorsInsert(106, 'Y. Daniel Liang',         'Chinese',  1965, 'Java & Object-Oriented Programming Author');
-    authorsInsert(107, 'Ian Sommerville',         'British',  1951, 'Software Engineering Author');
-    authorsInsert(108, 'William Stallings',       'American', 1945, 'Cryptography and Network Security Author');
-    authorsInsert(109, 'Alan V. Oppenheim',       'American', 1937, 'Signals, Systems and Communications Author');
-    authorsInsert(110, 'James Stewart',           'Canadian', 1941, 'Calculus and Applied Mathematics Author');
-    authorsInsert(111, 'Kenneth H. Rosen',        'American', 1950, 'Discrete Mathematics and Graph Theory Author');
-    authorsInsert(112, 'Raymond A. Serway',       'American', 1936, 'Physics for Scientists and Engineers Author');
-    authorsInsert(113, 'Richard L. Drake',        'American', 1950, 'Grays Anatomy for Students Co-Author');
-    authorsInsert(114, 'Bertram G. Katzung',      'American', 1932, 'Basic and Clinical Pharmacology Author');
-    authorsInsert(115, 'Patricia A. Potter',      'American', 1949, 'Fundamentals of Nursing Author');
-    authorsInsert(116, 'Francis D. K. Ching',     'American', 1943, 'Architecture: Form, Space, and Order Author');
-    authorsInsert(117, 'Dr. Abdulrahman Al-Suhaim','Saudi',   1968, 'Islamic Culture and Contemporary Studies Author');
-    authorsInsert(118, 'Dr. Shawqi Daif',         'Egyptian', 1910, 'Arabic Language and Rhetoric Scholar');
-    authorsInsert(119, 'Jack C. Richards',        'New Zealander', 1943, 'Academic English Language Author');
-    authorsInsert(120, 'Bruce R. Barringer',      'American', 1958, 'Entrepreneurship and Venture Management Author');
+    authorsInsert(101, 'Ramez Elmasri',            'American',      1950, 'Database Systems Co-Author');
+    authorsInsert(102, 'Abraham Silberschatz',     'American',      1952, 'Operating Systems & Database Author');
+    authorsInsert(103, 'Andrew S. Tanenbaum',      'American',      1944, 'Computer Networks & Architecture Specialist');
+    authorsInsert(104, 'Behrouz A. Forouzan',      'Iranian',       1944, 'Data Communications and Networking Author');
+    authorsInsert(105, 'M. Morris Mano',           'American',      1927, 'Digital Logic and Computer Design Author');
+    authorsInsert(106, 'Y. Daniel Liang',          'Chinese',       1965, 'Java & Object-Oriented Programming Author');
+    authorsInsert(107, 'Ian Sommerville',          'British',       1951, 'Software Engineering Author');
+    authorsInsert(108, 'William Stallings',        'American',      1945, 'Cryptography and Network Security Author');
+    authorsInsert(109, 'Alan V. Oppenheim',        'American',      1937, 'Signals, Systems and Communications Author');
+    authorsInsert(110, 'James Stewart',            'Canadian',      1941, 'Calculus and Applied Mathematics Author');
+    authorsInsert(111, 'Kenneth H. Rosen',         'American',      1950, 'Discrete Mathematics and Graph Theory Author');
+    authorsInsert(112, 'Raymond A. Serway',        'American',      1936, 'Physics for Scientists and Engineers Author');
+    authorsInsert(113, 'Richard L. Drake',         'American',      1950, 'Grays Anatomy for Students Co-Author');
+    authorsInsert(114, 'Bertram G. Katzung',       'American',      1932, 'Basic and Clinical Pharmacology Author');
+    authorsInsert(115, 'Patricia A. Potter',       'American',      1949, 'Fundamentals of Nursing Author');
+    authorsInsert(116, 'Francis D. K. Ching',      'American',      1943, 'Architecture: Form, Space, and Order Author');
+    authorsInsert(117, 'Dr. Abdulrahman Al-Suhaim','Saudi',         1968, 'Islamic Culture and Contemporary Studies Author');
+    authorsInsert(118, 'Dr. Shawqi Daif',          'Egyptian',      1910, 'Arabic Language and Rhetoric Scholar');
+    authorsInsert(119, 'Jack C. Richards',         'New Zealander', 1943, 'Academic English Language Author');
+    authorsInsert(120, 'Bruce R. Barringer',       'American',      1958, 'Entrepreneurship and Venture Management Author');
 
     -- Dewey Categories across disciplines
     categoriesInsert(10, 'Database Systems',          '005.74', 'Relational Modeling and Oracle SQL');
@@ -473,27 +473,27 @@ BEGIN
     collegesInsert(8, 'College of Business Administration',        'BUS-MAIN');
     collegesInsert(9, 'College of Architecture and Design',        'ARC-MAIN');
 
-    -- Books matched to each subject area
-    booksInsert(1001, '978-0133970777', 'Fundamentals of Database Systems',           'Pearson',     2016, '7th',  101, 10);
-    booksInsert(1002, '978-1119800361', 'Operating System Concepts',                  'Wiley',       2021, '10th', 102, 20);
-    booksInsert(1003, '978-0132126953', 'Computer Networks',                          'Pearson',     2011, '5th',  103, 40);
-    booksInsert(1004, '978-0073376226', 'Data Communications and Networking',         'McGraw-Hill', 2013, '5th',  104, 40);
-    booksInsert(1005, '978-0134549897', 'Digital Design',                             'Pearson',     2018, '6th',  105, 20);
-    booksInsert(1006, '978-0134670942', 'Introduction to Java Programming & Data Structures', 'Pearson', 2019, '11th', 106, 30);
-    booksInsert(1007, '978-0133943030', 'Software Engineering',                       'Pearson',     2016, '10th', 107, 50);
-    booksInsert(1008, '978-0134444284', 'Cryptography and Network Security',          'Pearson',     2017, '7th',  108, 40);
-    booksInsert(1009, '978-0138147570', 'Signals and Systems',                        'Pearson',     2014, '2nd',  109, 20);
-    booksInsert(1010, '978-1285741550', 'Calculus: Early Transcendentals',            'Cengage',     2016, '8th',  110, 60);
-    booksInsert(1011, '978-1259676512', 'Discrete Mathematics and Its Applications',  'McGraw-Hill', 2019, '8th',  111, 60);
-    booksInsert(1012, '978-1337553278', 'Physics for Scientists and Engineers',       'Cengage',     2019, '10th', 112, 60);
-    booksInsert(1013, '978-0323393041', 'Grays Anatomy for Students',                 'Elsevier',    2020, '4th',  113, 70);
-    booksInsert(1014, '978-1260452310', 'Basic and Clinical Pharmacology',            'McGraw-Hill', 2021, '15th', 114, 70);
-    booksInsert(1015, '978-0323677721', 'Fundamentals of Nursing',                    'Elsevier',    2021, '10th', 115, 70);
-    booksInsert(1016, '978-1118745083', 'Architecture: Form, Space, and Order',       'Wiley',       2015, '4th',  116, 80);
-    booksInsert(1017, '978-6038123456', 'Al-Thaqafah Al-Islamiyah (Islamic Culture)', 'Dar Al-Qalam',2020, '3rd',  117, 90);
-    booksInsert(1018, '978-9770281147', 'Al-Tahrir Al-Arabi (Arabic Editing)',        'Dar Al-Maaref',2018,'5th',  118, 90);
-    booksInsert(1019, '978-1108403528', 'Academic English for University Students',   'Cambridge',   2019, '2nd',  119, 90);
-    booksInsert(1020, '978-0134729534', 'Entrepreneurship: Successfully Launching New Ventures', 'Pearson', 2019, '6th', 120, 90);
+    -- Books matched to each subject area (20 Textbooks)
+    booksInsert(1001, '978-0133970777', 'Fundamentals of Database Systems',                    'Pearson',      2016, '7th',  101, 10);
+    booksInsert(1002, '978-1119800361', 'Operating System Concepts',                           'Wiley',        2021, '10th', 102, 20);
+    booksInsert(1003, '978-0132126953', 'Computer Networks',                                   'Pearson',      2011, '5th',  103, 40);
+    booksInsert(1004, '978-0073376226', 'Data Communications and Networking',                  'McGraw-Hill',  2013, '5th',  104, 40);
+    booksInsert(1005, '978-0134549897', 'Digital Design',                                      'Pearson',      2018, '6th',  105, 20);
+    booksInsert(1006, '978-0134670942', 'Introduction to Java Programming & Data Structures',  'Pearson',      2019, '11th', 106, 30);
+    booksInsert(1007, '978-0133943030', 'Software Engineering',                                'Pearson',      2016, '10th', 107, 50);
+    booksInsert(1008, '978-0134444284', 'Cryptography and Network Security',                   'Pearson',      2017, '7th',  108, 40);
+    booksInsert(1009, '978-0138147570', 'Signals and Systems',                                 'Pearson',      2014, '2nd',  109, 20);
+    booksInsert(1010, '978-1285741550', 'Calculus: Early Transcendentals',                     'Cengage',      2016, '8th',  110, 60);
+    booksInsert(1011, '978-1259676512', 'Discrete Mathematics and Its Applications',           'McGraw-Hill',  2019, '8th',  111, 60);
+    booksInsert(1012, '978-1337553278', 'Physics for Scientists and Engineers',                'Cengage',      2019, '10th', 112, 60);
+    booksInsert(1013, '978-0323393041', 'Grays Anatomy for Students',                          'Elsevier',     2020, '4th',  113, 70);
+    booksInsert(1014, '978-1260452310', 'Basic and Clinical Pharmacology',                     'McGraw-Hill',  2021, '15th', 114, 70);
+    booksInsert(1015, '978-0323677721', 'Fundamentals of Nursing',                             'Elsevier',     2021, '10th', 115, 70);
+    booksInsert(1016, '978-1118745083', 'Architecture: Form, Space, and Order',                'Wiley',        2015, '4th',  116, 80);
+    booksInsert(1017, '978-6038123456', 'Al-Thaqafah Al-Islamiyah (Islamic Culture)',          'Dar Al-Qalam', 2020, '3rd',  117, 90);
+    booksInsert(1018, '978-9770281147', 'Al-Tahrir Al-Arabi (Arabic Editing)',                 'Dar Al-Maaref',2018, '5th',  118, 90);
+    booksInsert(1019, '978-1108403528', 'Academic English for University Students',            'Cambridge',    2019, '2nd',  119, 90);
+    booksInsert(1020, '978-0134729534', 'Entrepreneurship: Successfully Launching New Ventures','Pearson',     2019, '6th',  120, 90);
 
     -- Staff
     staffInsert(201, 'EMP-8801', 'Fahad Ahmed Hakami',     'Circulation Officer', 'fhakami@jazanu.edu.sa',     DATE '2021-02-15', 1);
@@ -507,13 +507,17 @@ BEGIN
     membersInsert(3003, '202509622', 'Abdullah Ali Al-Harbi',          '202509622@stu.jazanu.edu.sa', '0550009622', 'STUDENT', 'ACTIVE', 1);
     membersInsert(3004, 'FAC-4410',  'Dr. Mansour Yahya Al-Malki',     'mmalki@jazanu.edu.sa',        '0550004410', 'FACULTY', 'ACTIVE', 1);
 
-    -- Book Copies across Branches
-    bookCopiesInsert(5001, 'JAZ-LIB-005001', 'AVAILABLE', 'Excellent', DATE '2025-09-01', 1001, 1);
-    bookCopiesInsert(5002, 'JAZ-LIB-005002', 'AVAILABLE', 'Good',      DATE '2025-09-01', 1002, 2);
-    bookCopiesInsert(5003, 'JAZ-LIB-005003', 'AVAILABLE', 'Excellent', DATE '2025-09-10', 1003, 2);
-    bookCopiesInsert(5004, 'JAZ-LIB-005004', 'RESERVED',  'Good',      DATE '2025-09-15', 1010, 4);
-    bookCopiesInsert(5005, 'JAZ-LIB-005005', 'AVAILABLE', 'New',       DATE '2025-10-01', 1013, 3);
-    bookCopiesInsert(5006, 'JAZ-LIB-005006', 'AVAILABLE', 'Good',      DATE '2025-10-05', 1006, 2);
+    -- Book Copies across Branches (Matched to each Branch's specialty)
+    bookCopiesInsert(5001, 'JAZ-LIB-005001', 'AVAILABLE',   'Excellent',      DATE '2025-09-01', 1001, 2);
+    bookCopiesInsert(5002, 'JAZ-LIB-005002', 'AVAILABLE',   'Good',           DATE '2025-09-01', 1002, 2);
+    bookCopiesInsert(5003, 'JAZ-LIB-005003', 'AVAILABLE',   'Excellent',      DATE '2025-09-10', 1003, 2);
+    bookCopiesInsert(5004, 'JAZ-LIB-005004', 'RESERVED',    'Good',           DATE '2025-09-15', 1010, 4);
+    bookCopiesInsert(5005, 'JAZ-LIB-005005', 'AVAILABLE',   'New',            DATE '2025-10-01', 1013, 3);
+    bookCopiesInsert(5006, 'JAZ-LIB-005006', 'AVAILABLE',   'Good',           DATE '2025-10-05', 1006, 2);
+    bookCopiesInsert(5007, 'JAZ-LIB-005007', 'AVAILABLE',   'New',            DATE '2025-10-10', 1014, 3);
+    bookCopiesInsert(5008, 'JAZ-LIB-005008', 'AVAILABLE',   'Excellent',      DATE '2025-10-12', 1012, 4);
+    bookCopiesInsert(5009, 'JAZ-LIB-005009', 'AVAILABLE',   'Good',           DATE '2025-10-15', 1017, 1);
+    bookCopiesInsert(5010, 'JAZ-LIB-005010', 'MAINTENANCE', 'Binding Repair', DATE '2025-10-20', 1016, 1);
 
     -- Reservations
     reservationsInsert(7001, DATE '2026-11-10', DATE '2026-11-15', 'FULFILLED', 3001, 1001);
@@ -594,10 +598,10 @@ BEGIN
     coursesInsert(1004, 'NET-575',  'Graduation Project (Stage 2)',               1, 1007);
 
     -- Health and Architecture Colleges (5, 6, 7, 9)
-    coursesInsert(1101, 'MED-201',  'Human Anatomy',          5, 1013);
-    coursesInsert(1102, 'PHM-205',  'Pharmacology I',         6, 1014);
-    coursesInsert(1103, 'NUR-102',  'Fundamentals of Nursing',7, 1015);
-    coursesInsert(1104, 'ARC-110',  'Architectural Design I', 9, 1016);
+    coursesInsert(1101, 'MED-201',  'Human Anatomy',           5, 1013);
+    coursesInsert(1102, 'PHM-205',  'Pharmacology I',          6, 1014);
+    coursesInsert(1103, 'NUR-102',  'Fundamentals of Nursing', 7, 1015);
+    coursesInsert(1104, 'ARC-110',  'Architectural Design I',  9, 1016);
 
     COMMIT;
 END;
