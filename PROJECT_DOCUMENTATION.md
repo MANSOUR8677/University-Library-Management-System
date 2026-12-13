@@ -211,6 +211,7 @@ Default values are used for selected fields, including dates and record statuses
 The database is implemented using Oracle SQL and PL/SQL.
 
 The main SQL script includes:
+- Sample data insertion (9 colleges, 55 academic courses, 20 authors, 20 discipline-specific textbooks, and 10 book copies across 4 branches).
 - Table creation statements.
 - Relationship and constraint definitions.
 - Sample data insertion.
