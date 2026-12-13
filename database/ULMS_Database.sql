@@ -175,14 +175,14 @@ CREATE TABLE PAYMENTS (
         REFERENCES STAFF(staffID)
 );
 
--- 13. COLLEGES (Matches ULMS_ER.jpeg)
+-- 13. COLLEGES
 CREATE TABLE COLLEGES (
     collegeID    NUMBER(4) PRIMARY KEY,
     collegeName  VARCHAR2(120) NOT NULL UNIQUE,
     buildingCode VARCHAR2(20)
 );
 
--- 14. COURSES (Matches ULMS_ER.jpeg: linked to COLLEGES via collegeID)
+-- 14. COURSES
 CREATE TABLE COURSES (
     courseID    NUMBER(6) PRIMARY KEY,
     courseCode  VARCHAR2(20) NOT NULL UNIQUE,
@@ -391,7 +391,7 @@ BEGIN
 END;
 /
 
--- Trigger
+-- Trigger: Automatically updates copyStatus on loan insert or return
 CREATE OR REPLACE TRIGGER trg_updateCopyStatusOnLoan
 AFTER INSERT OR UPDATE ON LOANS
 FOR EACH ROW
@@ -407,23 +407,46 @@ END;
 
 -- Sample data
 BEGIN
-    authorsInsert(101, 'Ramez Elmasri', 'American', 1950, 'Database Systems Co-Author');
-    authorsInsert(102, 'Abraham Silberschatz', 'American', 1952, 'Database Concepts Author');
-    authorsInsert(103, 'Thomas Connolly', 'British', 1958, 'Relational Design Specialist');
-    authorsInsert(104, 'Raghu Ramakrishnan', 'Indian', 1960, 'Database Management Systems');
-    authorsInsert(105, 'Hector Garcia-Molina', 'Mexican', 1953, 'Database Implementation');
+    -- Authors across all academic disciplines
+    authorsInsert(101, 'Ramez Elmasri',           'American', 1950, 'Database Systems Co-Author');
+    authorsInsert(102, 'Abraham Silberschatz',    'American', 1952, 'Operating Systems & Database Author');
+    authorsInsert(103, 'Andrew S. Tanenbaum',     'American', 1944, 'Computer Networks & Architecture Specialist');
+    authorsInsert(104, 'Behrouz A. Forouzan',     'Iranian',  1944, 'Data Communications and Networking Author');
+    authorsInsert(105, 'M. Morris Mano',          'American', 1927, 'Digital Logic and Computer Design Author');
+    authorsInsert(106, 'Y. Daniel Liang',         'Chinese',  1965, 'Java & Object-Oriented Programming Author');
+    authorsInsert(107, 'Ian Sommerville',         'British',  1951, 'Software Engineering Author');
+    authorsInsert(108, 'William Stallings',       'American', 1945, 'Cryptography and Network Security Author');
+    authorsInsert(109, 'Alan V. Oppenheim',       'American', 1937, 'Signals, Systems and Communications Author');
+    authorsInsert(110, 'James Stewart',           'Canadian', 1941, 'Calculus and Applied Mathematics Author');
+    authorsInsert(111, 'Kenneth H. Rosen',        'American', 1950, 'Discrete Mathematics and Graph Theory Author');
+    authorsInsert(112, 'Raymond A. Serway',       'American', 1936, 'Physics for Scientists and Engineers Author');
+    authorsInsert(113, 'Richard L. Drake',        'American', 1950, 'Grays Anatomy for Students Co-Author');
+    authorsInsert(114, 'Bertram G. Katzung',      'American', 1932, 'Basic and Clinical Pharmacology Author');
+    authorsInsert(115, 'Patricia A. Potter',      'American', 1949, 'Fundamentals of Nursing Author');
+    authorsInsert(116, 'Francis D. K. Ching',     'American', 1943, 'Architecture: Form, Space, and Order Author');
+    authorsInsert(117, 'Dr. Abdulrahman Al-Suhaim','Saudi',   1968, 'Islamic Culture and Contemporary Studies Author');
+    authorsInsert(118, 'Dr. Shawqi Daif',         'Egyptian', 1910, 'Arabic Language and Rhetoric Scholar');
+    authorsInsert(119, 'Jack C. Richards',        'New Zealander', 1943, 'Academic English Language Author');
+    authorsInsert(120, 'Bruce R. Barringer',      'American', 1958, 'Entrepreneurship and Venture Management Author');
 
-    categoriesInsert(10, 'Database Systems', '005.74', 'Relational Modeling and Oracle SQL');
-    categoriesInsert(20, 'Computer Architecture', '004.22', 'Digital Logic and Processors');
-    categoriesInsert(30, 'Artificial Intelligence', '006.3', 'Machine Learning and Neural Nets');
-    categoriesInsert(40, 'Computer Networks', '004.6', 'Protocols and Network Security');
-    categoriesInsert(50, 'Software Engineering', '005.1', 'Agile and System Design');
+    -- Dewey Categories across disciplines
+    categoriesInsert(10, 'Database Systems',          '005.74', 'Relational Modeling and Oracle SQL');
+    categoriesInsert(20, 'Computer Architecture',     '004.22', 'Digital Logic, Microprocessors and OS');
+    categoriesInsert(30, 'Programming & Algorithms',  '005.13', 'Programming Languages and Data Structures');
+    categoriesInsert(40, 'Computer Networks',         '004.60', 'Protocols, Communications and Security');
+    categoriesInsert(50, 'Software Engineering',      '005.10', 'System Design and Distributed Systems');
+    categoriesInsert(60, 'Mathematics & Physics',     '510.00', 'Calculus, Linear Algebra, Discrete Math & Physics');
+    categoriesInsert(70, 'Medical & Health Sciences', '610.00', 'Anatomy, Pharmacology and Nursing');
+    categoriesInsert(80, 'Architecture & Design',     '720.00', 'Architectural Design and Space Planning');
+    categoriesInsert(90, 'Humanities, Sharia & Bus.', '297.00', 'Islamic Studies, Languages and Entrepreneurship');
 
-    branchesInsert(1, 'Central Library - Main Campus', 'Al Maarefah Road, Jazan', '017-3295000', 'Sun-Thu 07:30-20:00');
-    branchesInsert(2, 'Engineering and CS Library', 'Building 14, Engineering Complex', '017-3295120', 'Sun-Thu 08:00-17:00');
-    branchesInsert(3, 'Medical Sciences Library', 'Health Campus, Jazan', '017-3295200', 'Sun-Thu 08:00-18:00');
-    branchesInsert(4, 'Science College Library', 'Building 08, North Campus', '017-3295310', 'Sun-Thu 08:00-16:00');
+    -- Branches
+    branchesInsert(1, 'Central Library - Main Campus',  'Al Maarefah Road, Jazan',         '017-3295000', 'Sun-Thu 07:30-20:00');
+    branchesInsert(2, 'Engineering and CS Library',     'Building 14, Engineering Complex', '017-3295120', 'Sun-Thu 08:00-17:00');
+    branchesInsert(3, 'Medical Sciences Library',       'Health Campus, Jazan',             '017-3295200', 'Sun-Thu 08:00-18:00');
+    branchesInsert(4, 'Science College Library',        'Building 08, North Campus',        '017-3295310', 'Sun-Thu 08:00-16:00');
 
+    -- Departments
     departmentsInsert(1,  'Computer Science',         'College of Engineering and Computer Science', 'ENG-B1');
     departmentsInsert(2,  'Information Systems',      'College of Engineering and Computer Science', 'ENG-B2');
     departmentsInsert(3,  'Computer Engineering',     'College of Engineering and Computer Science', 'ENG-B3');
@@ -439,6 +462,7 @@ BEGIN
     departmentsInsert(13, 'Business Administration',  'College of Business Administration',        'BUS-B1');
     departmentsInsert(14, 'Architecture',             'College of Architecture and Design',        'ARC-B1');
 
+    -- Colleges (9 Colleges)
     collegesInsert(1, 'College of Engineering and Computer Science', 'ENG-MAIN');
     collegesInsert(2, 'College of Science',                        'SCI-MAIN');
     collegesInsert(3, 'College of Arts and Humanities',            'ART-MAIN');
@@ -449,107 +473,131 @@ BEGIN
     collegesInsert(8, 'College of Business Administration',        'BUS-MAIN');
     collegesInsert(9, 'College of Architecture and Design',        'ARC-MAIN');
 
-    booksInsert(1001, '978-0133970777', 'Fundamentals of Database Systems', 'Pearson', 2016, '7th', 101, 10);
-    booksInsert(1002, '978-0078022159', 'Database System Concepts', 'McGraw-Hill', 2019, '7th', 102, 10);
-    booksInsert(1003, '978-0321523068', 'Database Systems Practical Approach', 'Pearson', 2015, '6th', 103, 10);
-    booksInsert(1004, '978-0072465631', 'Database Management Systems', 'McGraw-Hill', 2014, '3rd', 104, 10);
-    booksInsert(1005, '978-0131873254', 'Database Systems Complete Book', 'Pearson', 2018, '2nd', 105, 10);
+    -- Books matched to each subject area
+    booksInsert(1001, '978-0133970777', 'Fundamentals of Database Systems',           'Pearson',     2016, '7th',  101, 10);
+    booksInsert(1002, '978-1119800361', 'Operating System Concepts',                  'Wiley',       2021, '10th', 102, 20);
+    booksInsert(1003, '978-0132126953', 'Computer Networks',                          'Pearson',     2011, '5th',  103, 40);
+    booksInsert(1004, '978-0073376226', 'Data Communications and Networking',         'McGraw-Hill', 2013, '5th',  104, 40);
+    booksInsert(1005, '978-0134549897', 'Digital Design',                             'Pearson',     2018, '6th',  105, 20);
+    booksInsert(1006, '978-0134670942', 'Introduction to Java Programming & Data Structures', 'Pearson', 2019, '11th', 106, 30);
+    booksInsert(1007, '978-0133943030', 'Software Engineering',                       'Pearson',     2016, '10th', 107, 50);
+    booksInsert(1008, '978-0134444284', 'Cryptography and Network Security',          'Pearson',     2017, '7th',  108, 40);
+    booksInsert(1009, '978-0138147570', 'Signals and Systems',                        'Pearson',     2014, '2nd',  109, 20);
+    booksInsert(1010, '978-1285741550', 'Calculus: Early Transcendentals',            'Cengage',     2016, '8th',  110, 60);
+    booksInsert(1011, '978-1259676512', 'Discrete Mathematics and Its Applications',  'McGraw-Hill', 2019, '8th',  111, 60);
+    booksInsert(1012, '978-1337553278', 'Physics for Scientists and Engineers',       'Cengage',     2019, '10th', 112, 60);
+    booksInsert(1013, '978-0323393041', 'Grays Anatomy for Students',                 'Elsevier',    2020, '4th',  113, 70);
+    booksInsert(1014, '978-1260452310', 'Basic and Clinical Pharmacology',            'McGraw-Hill', 2021, '15th', 114, 70);
+    booksInsert(1015, '978-0323677721', 'Fundamentals of Nursing',                    'Elsevier',    2021, '10th', 115, 70);
+    booksInsert(1016, '978-1118745083', 'Architecture: Form, Space, and Order',       'Wiley',       2015, '4th',  116, 80);
+    booksInsert(1017, '978-6038123456', 'Al-Thaqafah Al-Islamiyah (Islamic Culture)', 'Dar Al-Qalam',2020, '3rd',  117, 90);
+    booksInsert(1018, '978-9770281147', 'Al-Tahrir Al-Arabi (Arabic Editing)',        'Dar Al-Maaref',2018,'5th',  118, 90);
+    booksInsert(1019, '978-1108403528', 'Academic English for University Students',   'Cambridge',   2019, '2nd',  119, 90);
+    booksInsert(1020, '978-0134729534', 'Entrepreneurship: Successfully Launching New Ventures', 'Pearson', 2019, '6th', 120, 90);
 
-    staffInsert(201, 'EMP-8801', 'Fahad Ahmed Hakami', 'Circulation Officer', 'fhakami@jazanu.edu.sa', DATE '2021-02-15', 1);
-    staffInsert(202, 'EMP-8802', 'Nasser Ali Al-Zahrani', 'Cashier', 'nalzahrani@jazanu.edu.sa', DATE '2022-08-10', 1);
-    staffInsert(203, 'EMP-8803', 'Khalid Saeed Al-Ghamdi', 'Chief Librarian', 'kghamdi@jazanu.edu.sa', DATE '2019-05-01', 2);
-    staffInsert(204, 'EMP-8804', 'Sami Hassan Aseri', 'Cataloger', 'saseri@jazanu.edu.sa', DATE '2023-01-20', 2);
+    -- Staff
+    staffInsert(201, 'EMP-8801', 'Fahad Ahmed Hakami',     'Circulation Officer', 'fhakami@jazanu.edu.sa',     DATE '2021-02-15', 1);
+    staffInsert(202, 'EMP-8802', 'Nasser Ali Al-Zahrani',  'Cashier',             'nalzahrani@jazanu.edu.sa',  DATE '2022-08-10', 1);
+    staffInsert(203, 'EMP-8803', 'Khalid Saeed Al-Ghamdi', 'Chief Librarian',     'kghamdi@jazanu.edu.sa',     DATE '2019-05-01', 2);
+    staffInsert(204, 'EMP-8804', 'Sami Hassan Aseri',      'Cataloger',           'saseri@jazanu.edu.sa',      DATE '2023-01-20', 2);
 
+    -- Members
     membersInsert(3001, '202509601', 'Ibrahim Masloum Saleh Al Siwar', '202509601@stu.jazanu.edu.sa', '0550009601', 'STUDENT', 'ACTIVE', 1);
-    membersInsert(3002, '202509615', 'Tariq Mohammed Al-Qahtani', '202509615@stu.jazanu.edu.sa', '0550009615', 'STUDENT', 'ACTIVE', 2);
-    membersInsert(3003, '202509622', 'Abdullah Ali Al-Harbi', '202509622@stu.jazanu.edu.sa', '0550009622', 'STUDENT', 'ACTIVE', 1);
-    membersInsert(3004, 'FAC-4410', 'Dr. Mansour Yahya Al-Malki', 'mmalki@jazanu.edu.sa', '0550004410', 'FACULTY', 'ACTIVE', 1);
+    membersInsert(3002, '202509615', 'Tariq Mohammed Al-Qahtani',      '202509615@stu.jazanu.edu.sa', '0550009615', 'STUDENT', 'ACTIVE', 2);
+    membersInsert(3003, '202509622', 'Abdullah Ali Al-Harbi',          '202509622@stu.jazanu.edu.sa', '0550009622', 'STUDENT', 'ACTIVE', 1);
+    membersInsert(3004, 'FAC-4410',  'Dr. Mansour Yahya Al-Malki',     'mmalki@jazanu.edu.sa',        '0550004410', 'FACULTY', 'ACTIVE', 1);
 
-    bookCopiesInsert(5001, 'JAZ-LIB-005001', 'LOANED', 'Excellent', DATE '2025-09-01', 1001, 1);
-    bookCopiesInsert(5002, 'JAZ-LIB-005002', 'AVAILABLE', 'Good', DATE '2025-09-01', 1001, 2);
-    bookCopiesInsert(5003, 'JAZ-LIB-005003', 'AVAILABLE', 'Excellent', DATE '2025-09-10', 1002, 2);
-    bookCopiesInsert(5004, 'JAZ-LIB-005004', 'RESERVED', 'Good', DATE '2025-09-15', 1003, 1);
-    bookCopiesInsert(5005, 'JAZ-LIB-005005', 'AVAILABLE', 'New', DATE '2025-10-01', 1004, 2);
+    -- Book Copies across Branches
+    bookCopiesInsert(5001, 'JAZ-LIB-005001', 'AVAILABLE', 'Excellent', DATE '2025-09-01', 1001, 1);
+    bookCopiesInsert(5002, 'JAZ-LIB-005002', 'AVAILABLE', 'Good',      DATE '2025-09-01', 1002, 2);
+    bookCopiesInsert(5003, 'JAZ-LIB-005003', 'AVAILABLE', 'Excellent', DATE '2025-09-10', 1003, 2);
+    bookCopiesInsert(5004, 'JAZ-LIB-005004', 'RESERVED',  'Good',      DATE '2025-09-15', 1010, 4);
+    bookCopiesInsert(5005, 'JAZ-LIB-005005', 'AVAILABLE', 'New',       DATE '2025-10-01', 1013, 3);
+    bookCopiesInsert(5006, 'JAZ-LIB-005006', 'AVAILABLE', 'Good',      DATE '2025-10-05', 1006, 2);
 
+    -- Reservations
     reservationsInsert(7001, DATE '2026-11-10', DATE '2026-11-15', 'FULFILLED', 3001, 1001);
-    reservationsInsert(7002, DATE '2026-11-18', DATE '2026-11-23', 'PENDING', 3002, 1003);
-    reservationsInsert(7003, DATE '2026-11-20', DATE '2026-11-25', 'CANCELLED', 3003, 1002);
+    reservationsInsert(7002, DATE '2026-11-18', DATE '2026-11-23', 'PENDING',   3002, 1010);
+    reservationsInsert(7003, DATE '2026-11-20', DATE '2026-11-25', 'CANCELLED', 3003, 1003);
 
+    -- Loans (Trigger updates copyStatus automatically)
     loansInsert(8001, DATE '2026-11-12', DATE '2026-11-26', DATE '2026-12-01', 'RETURNED', 5001, 3001, 201);
-    loansInsert(8002, DATE '2026-11-20', DATE '2026-12-04', NULL, 'ACTIVE', 5002, 3002, 201);
-    loansInsert(8003, DATE '2026-11-05', DATE '2026-11-19', NULL, 'OVERDUE', 5003, 3003, 203);
+    loansInsert(8002, DATE '2026-11-20', DATE '2026-12-04', NULL,              'ACTIVE',   5002, 3002, 201);
+    loansInsert(8003, DATE '2026-11-05', DATE '2026-11-19', NULL,              'OVERDUE',  5003, 3003, 203);
 
-    finesInsert(9001, 25.00, 'Late Return - 5 Days (5 SAR/day)', DATE '2026-12-01', 'PAID', 8001);
-    finesInsert(9002, 70.00, 'Overdue 14 Days', DATE '2026-12-03', 'UNPAID', 8003);
+    -- Fines & Payments
+    finesInsert(9001, 25.00, 'Late Return - 5 Days (5 SAR/day)', DATE '2026-12-01', 'PAID',   8001);
+    finesInsert(9002, 70.00, 'Overdue 14 Days',                  DATE '2026-12-03', 'UNPAID', 8003);
 
     paymentsInsert(9501, 25.00, DATE '2026-12-02', 'MADA', 'REC-2026-009501', 9001, 202);
 
+    -- 55 Courses linked to their respective Colleges and Textbooks
     -- 4. College of Sharia and Law (collegeID = 4)
-    coursesInsert(101, 'ISLM-101', 'Islamic Culture 1', 4, 1001);
-    coursesInsert(301, 'ISLM-102', 'Islamic Culture 2', 4, 1001);
+    coursesInsert(101, 'ISLM-101', 'Islamic Culture 1', 4, 1017);
+    coursesInsert(301, 'ISLM-102', 'Islamic Culture 2', 4, 1017);
 
     -- 3. College of Arts and Humanities (collegeID = 3)
-    coursesInsert(102, 'ENG-101',  'English Language 1', 3, 1001);
-    coursesInsert(105, 'ARAB-102', 'Arabic Editing', 3, 1001);
-    coursesInsert(201, 'ENG-102',  'English Language 2', 3, 1001);
+    coursesInsert(102, 'ENG-101',  'English Language 1', 3, 1019);
+    coursesInsert(105, 'ARAB-102', 'Arabic Editing',     3, 1018);
+    coursesInsert(201, 'ENG-102',  'English Language 2', 3, 1019);
 
     -- 2. College of Science (collegeID = 2)
-    coursesInsert(103, 'MATH-105', 'Differential Calculus', 2, 1001);
-    coursesInsert(202, 'MATH-106', 'Matrix Algebra', 2, 1001);
-    coursesInsert(203, 'MATH-107', 'Discrete Mathematics', 2, 1001);
-    coursesInsert(302, 'PHYS-204', 'Fundamentals of Physics 1', 2, 1002);
-    coursesInsert(304, 'MATH-246', 'Graph Theory and its Applications', 2, 1001);
-    coursesInsert(305, 'MATH-234', 'Calculus 2', 2, 1001);
-    coursesInsert(401, 'PHYS-205', 'Fundamentals of Physics 2', 2, 1002);
-    coursesInsert(403, 'MATH-326', 'Linear Algebra', 2, 1001);
-    coursesInsert(502, 'MATH-262', 'Statistics and Probability', 2, 1001);
+    coursesInsert(103, 'MATH-105', 'Differential Calculus',             2, 1010);
+    coursesInsert(202, 'MATH-106', 'Matrix Algebra',                    2, 1011);
+    coursesInsert(203, 'MATH-107', 'Discrete Mathematics',              2, 1011);
+    coursesInsert(302, 'PHYS-204', 'Fundamentals of Physics 1',         2, 1012);
+    coursesInsert(304, 'MATH-246', 'Graph Theory and its Applications', 2, 1011);
+    coursesInsert(305, 'MATH-234', 'Calculus 2',                        2, 1010);
+    coursesInsert(401, 'PHYS-205', 'Fundamentals of Physics 2',         2, 1012);
+    coursesInsert(403, 'MATH-326', 'Linear Algebra',                    2, 1011);
+    coursesInsert(502, 'MATH-262', 'Statistics and Probability',        2, 1010);
 
     -- 8. College of Business Administration (collegeID = 8)
-    coursesInsert(1002, 'NET-573', 'Entrepreneurship', 8, 1005);
+    coursesInsert(1002, 'NET-573', 'Entrepreneurship', 8, 1020);
 
     -- 1. College of Engineering and Computer Science (collegeID = 1)
-    coursesInsert(104,  'COMP-111', 'Introduction to Computing', 1, 1001);
-    coursesInsert(204,  'CS-112',   'Programming 1', 1, 1001);
-    coursesInsert(303,  'CS-213',   'Programming 2', 1, 1001);
-    coursesInsert(402,  'NET-212',  'Operating Systems Architecture', 1, 1003);
-    coursesInsert(404,  'NET-211',  'Computer Organization and Architecture', 1, 1003);
-    coursesInsert(405,  'NET-233',  'Logic Design', 1, 1003);
-    coursesInsert(501,  'IS-211',   'Database Concepts and Design', 1, 1001);
-    coursesInsert(503,  'NET-313',  'Computer Networks', 1, 1003);
-    coursesInsert(504,  'NET-322',  'Data Structures and Network Algorithms', 1, 1003);
-    coursesInsert(505,  'NET-331',  'Signals and Systems', 1, 1003);
-    coursesInsert(506,  'NET-334',  'Electric Circuits 1', 1, 1004);
-    coursesInsert(601,  'NET-321',  'Microprocessors and Assembly Language', 1, 1003);
-    coursesInsert(602,  'NET-323',  'Advanced Programming', 1, 1001);
-    coursesInsert(603,  'NET-341',  'Data Communications 1', 1, 1003);
-    coursesInsert(604,  'NET-353',  'Network Architecture and Design', 1, 1003);
-    coursesInsert(605,  'NET-335',  'Electric Circuits 2', 1, 1004);
-    coursesInsert(701,  'NET-432',  'Introduction to Communication Systems', 1, 1003);
-    coursesInsert(702,  'NET-452',  'Network Operating Systems', 1, 1003);
-    coursesInsert(703,  'NET-442',  'Data Communications 2', 1, 1003);
-    coursesInsert(704,  'NET-454',  'Mobile Network Technologies', 1, 1003);
+    coursesInsert(104,  'COMP-111', 'Introduction to Computing',                  1, 1006);
+    coursesInsert(204,  'CS-112',   'Programming 1',                              1, 1006);
+    coursesInsert(303,  'CS-213',   'Programming 2',                              1, 1006);
+    coursesInsert(402,  'NET-212',  'Operating Systems Architecture',             1, 1002);
+    coursesInsert(404,  'NET-211',  'Computer Organization and Architecture',     1, 1005);
+    coursesInsert(405,  'NET-233',  'Logic Design',                               1, 1005);
+    coursesInsert(501,  'IS-211',   'Database Concepts and Design',               1, 1001);
+    coursesInsert(503,  'NET-313',  'Computer Networks',                          1, 1003);
+    coursesInsert(504,  'NET-322',  'Data Structures and Network Algorithms',     1, 1006);
+    coursesInsert(505,  'NET-331',  'Signals and Systems',                        1, 1009);
+    coursesInsert(506,  'NET-334',  'Electric Circuits 1',                        1, 1009);
+    coursesInsert(601,  'NET-321',  'Microprocessors and Assembly Language',      1, 1005);
+    coursesInsert(602,  'NET-323',  'Advanced Programming',                       1, 1006);
+    coursesInsert(603,  'NET-341',  'Data Communications 1',                      1, 1004);
+    coursesInsert(604,  'NET-353',  'Network Architecture and Design',            1, 1003);
+    coursesInsert(605,  'NET-335',  'Electric Circuits 2',                        1, 1009);
+    coursesInsert(701,  'NET-432',  'Introduction to Communication Systems',      1, 1009);
+    coursesInsert(702,  'NET-452',  'Network Operating Systems',                  1, 1002);
+    coursesInsert(703,  'NET-442',  'Data Communications 2',                      1, 1004);
+    coursesInsert(704,  'NET-454',  'Mobile Network Technologies',                1, 1003);
     coursesInsert(705,  'NET-451',  'Advanced Network Infrastructure Technologies', 1, 1003);
-    coursesInsert(706,  'NET-461',  'Cryptography', 1, 1005);
-    coursesInsert(801,  'IS-322',   'Software Engineering', 1, 1005);
-    coursesInsert(802,  'NET-443',  'Network Protocols', 1, 1003);
-    coursesInsert(803,  'NET-455',  'Internet of Things (IoT)', 1, 1003);
-    coursesInsert(804,  'NET-444',  'Distributed Systems', 1, 1005);
-    coursesInsert(805,  'NET-401',  'Elective Course 1', 1, 1003);
-    coursesInsert(806,  'NET-476',  'Data Analysis', 1, 1002);
-    coursesInsert(901,  'NET-524',  'Cooperative Training', 1, 1003);
-    coursesInsert(902,  'NET-562',  'Network Security', 1, 1005);
-    coursesInsert(903,  'NET-571',  'Network Programming', 1, 1003);
-    coursesInsert(904,  'NET-574',  'Graduation Project (Stage 1)', 1, 1005);
-    coursesInsert(905,  'NET-402',  'Elective Course 2', 1, 1003);
-    coursesInsert(1001, 'NET-572',  'Computer Ethics', 1, 1005);
-    coursesInsert(1003, 'NET-503',  'Elective Course 3', 1, 1003);
-    coursesInsert(1004, 'NET-575',  'Graduation Project (Stage 2)', 1, 1005);
+    coursesInsert(706,  'NET-461',  'Cryptography',                               1, 1008);
+    coursesInsert(801,  'IS-322',   'Software Engineering',                       1, 1007);
+    coursesInsert(802,  'NET-443',  'Network Protocols',                          1, 1003);
+    coursesInsert(803,  'NET-455',  'Internet of Things (IoT)',                   1, 1003);
+    coursesInsert(804,  'NET-444',  'Distributed Systems',                        1, 1002);
+    coursesInsert(805,  'NET-401',  'Elective Course 1',                          1, 1007);
+    coursesInsert(806,  'NET-476',  'Data Analysis',                              1, 1001);
+    coursesInsert(901,  'NET-524',  'Cooperative Training',                       1, 1007);
+    coursesInsert(902,  'NET-562',  'Network Security',                           1, 1008);
+    coursesInsert(903,  'NET-571',  'Network Programming',                        1, 1004);
+    coursesInsert(904,  'NET-574',  'Graduation Project (Stage 1)',               1, 1007);
+    coursesInsert(905,  'NET-402',  'Elective Course 2',                          1, 1003);
+    coursesInsert(1001, 'NET-572',  'Computer Ethics',                            1, 1007);
+    coursesInsert(1003, 'NET-503',  'Elective Course 3',                          1, 1008);
+    coursesInsert(1004, 'NET-575',  'Graduation Project (Stage 2)',               1, 1007);
 
     -- Health and Architecture Colleges (5, 6, 7, 9)
-    coursesInsert(1101, 'MED-201',  'Human Anatomy', 5, 1004);
-    coursesInsert(1102, 'PHM-205',  'Pharmacology I', 6, 1005);
-    coursesInsert(1103, 'NUR-102',  'Fundamentals of Nursing', 7, 1001);
-    coursesInsert(1104, 'ARC-110',  'Architectural Design I', 9, 1003);
+    coursesInsert(1101, 'MED-201',  'Human Anatomy',          5, 1013);
+    coursesInsert(1102, 'PHM-205',  'Pharmacology I',         6, 1014);
+    coursesInsert(1103, 'NUR-102',  'Fundamentals of Nursing',7, 1015);
+    coursesInsert(1104, 'ARC-110',  'Architectural Design I', 9, 1016);
 
     COMMIT;
 END;
@@ -588,14 +636,16 @@ JOIN MEMBERS m ON m.memberID = l.memberID
 LEFT JOIN PAYMENTS p ON p.fineID = f.fineID;
 
 CREATE OR REPLACE VIEW collegeCoursesBooksView AS
-SELECT col.collegeName AS College,
+SELECT col.collegeName  AS College,
        col.buildingCode AS Building,
-       c.courseCode  AS Course_Code,
-       c.courseName  AS Course_Name,
-       b.title       AS Textbook
+       c.courseCode     AS Course_Code,
+       c.courseName     AS Course_Name,
+       b.title          AS Textbook,
+       a.fullName       AS Author
 FROM COURSES c
 INNER JOIN COLLEGES col ON c.collegeID = col.collegeID
 LEFT JOIN BOOKS b ON c.bookID = b.bookID
+LEFT JOIN AUTHORS a ON b.authorID = a.authorID
 ORDER BY col.collegeName, c.courseCode;
 
 -- Cursor-based report of active members
@@ -636,40 +686,25 @@ EXCEPTION
 END;
 /
 
--- Verification Queries
+-- ==========================================
+-- Verification & Analytical Queries
+-- ==========================================
+
+-- 1. View all 9 Colleges and all 55 Courses with their matching Textbooks & Authors
 SELECT * FROM COLLEGES;
 SELECT * FROM collegeCoursesBooksView;
+
+-- 2. Filter Courses by specific College
+SELECT * FROM collegeCoursesBooksView WHERE College = 'College of Engineering and Computer Science';
+SELECT * FROM collegeCoursesBooksView WHERE College = 'College of Science';
+SELECT * FROM collegeCoursesBooksView WHERE College = 'College of Medicine';
+
+-- 3. Check Book Availability (Available vs Unavailable copies)
 SELECT * FROM bookCopiesBranchView;
-SELECT * FROM booksCatalogView;
-SELECT * FROM memberLoansView;
-SELECT * FROM finesPaymentsAuditView;
-
-SELECT * FROM collegeCoursesBooksView
-WHERE COLLEGE = 'College of Engineering and Computer Science';
-
-SELECT * FROM collegeCoursesBooksView
-WHERE COLLEGE = 'College of Science';
-
-SELECT * FROM collegeCoursesBooksView
-WHERE COLLEGE = 'College of Arts and Humanities';
-
-SELECT * FROM collegeCoursesBooksView
-WHERE COLLEGE = 'College of Business Administration';
-
-SELECT * FROM collegeCoursesBooksView
-WHERE COLLEGE = 'College of Architecture and Planning';
-
 SELECT * FROM bookCopiesBranchView WHERE copyStatus = 'AVAILABLE';
 SELECT * FROM bookCopiesBranchView WHERE copyStatus <> 'AVAILABLE';
 
-SELECT * FROM memberLoansView
-WHERE loanStatus IN ('ACTIVE', 'OVERDUE');
-
-SELECT * FROM finesPaymentsAuditView
-WHERE fineStatus = 'UNPAID';
-
-SELECT * FROM finesPaymentsAuditView;
-
+-- 4. Count of Courses relying on each Textbook
 SELECT 
     b.bookID AS Book_ID,
     b.title  AS Textbook_Title,
@@ -679,6 +714,9 @@ LEFT JOIN COURSES c ON b.bookID = c.bookID
 GROUP BY b.bookID, b.title
 ORDER BY COUNT(c.courseID) DESC;
 
+-- 5. Fines & Payments Audit and Financial Summary
+SELECT * FROM finesPaymentsAuditView;
+
 SELECT 
     fineStatus      AS Fine_Status,
     COUNT(*)        AS Total_Fines,
@@ -687,6 +725,7 @@ FROM FINES
 GROUP BY fineStatus
 ORDER BY fineStatus;
 
+-- 6. Total Members per Department
 SELECT 
     d.deptID          AS Dept_ID,
     d.deptName        AS Department_Name,
@@ -696,11 +735,11 @@ LEFT JOIN MEMBERS m ON d.deptID = m.deptID
 GROUP BY d.deptID, d.deptName
 ORDER BY COUNT(m.memberID) DESC, d.deptID;
 
+-- 7. Test Function & Cursor Procedure
 SELECT getBranchDetails(1) AS Branch_1_Details,
        getBranchDetails(2) AS Branch_2_Details
 FROM dual;
 
-SET SERVEROUTPUT ON;
 BEGIN
     displayActiveMembers;
 END;
