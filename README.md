@@ -169,8 +169,14 @@ SELECT * FROM bookCopiesBranchView;
 SELECT * FROM memberLoansView;
 SELECT * FROM finesPaymentsAuditView;
 SELECT * FROM collegeCoursesBooksView;
-EXEC displayActiveMembers;
+
+BEGIN
+    displayActiveMembers;
+END;
+/
+
 SELECT getBranchDetails(1) AS branchDetails FROM dual;
+```
 
 ## 7. Use Case Overview
 
@@ -205,6 +211,7 @@ This section outlines the main operations supported by the University Library Ma
 | GitHub | Project version control and documentation |
 
 ## 9. Repository Structure
+
 ```text
 University-Library-Management-System/
 │
@@ -216,6 +223,7 @@ University-Library-Management-System/
 ├── README.md
 └── LICENSE
 ```
+
 ## 10. Authors
 
 **GitHub:** [MANSOUR8677](https://github.com/MANSOUR8677) | [ibra-swar](https://github.com/ibra-swar)
