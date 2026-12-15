@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULMS | University Library Management System</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --secondary: #0f172a;
+            --accent: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* Top Navbar */
+        header {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.5px; }
+        .brand p { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
+        .db-badge {
+            background: rgba(255,255,255,0.12);
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        /* Navigation Tabs */
+        nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+        nav button {
+            background: none;
+            border: none;
+            padding: 1rem 1.25rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        nav button:hover { color: var(--primary-light); }
+        nav button.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        /* Main Container */
+        main { flex: 1; padding: 1.5rem 2rem; max-width: 1400px; width: 100%; margin: 0 auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* KPI Cards */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .kpi-card {
+            background: var(--card);
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .kpi-card span { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+        .kpi-card h2 { font-size: 1.9rem; color: var(--primary); margin: 0.4rem 0; }
+        .kpi-card small { font-size: 0.78rem; color: var(--accent); font-weight: 500; }
+
+        /* Panels & Forms */
+        .panel {
+            background: var(--card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .panel-header h3 { font-size: 1.05rem; color: var(--secondary); }
+
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
+        input, select {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.88rem;
+            background: #f8fafc;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary-light); background: white; }
+
+        .btn {
+            padding: 0.58rem 1.1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background: var(--primary-light); color: white; }
+        .btn-success { background: var(--accent); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.78rem; }
+
+        /* Tables */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { text-align: left; padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border); }
+        th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; }
+        tr:hover { background: #f8fafc; }
+
+        /* Status Badges */
+        .badge { padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .badge-AVAILABLE, .badge-ACTIVE, .badge-PAID, .badge-RETURNED { background: #dcfce7; color: #166534; }
+        .badge-LOANED, .badge-OVERDUE, .badge-UNPAID { background: #fee2e2; color: #991b1b; }
+        .badge-RESERVED, .badge-MAINTENANCE { background: #fef3c7; color: #92400e; }
+
+        /* Live SQL Console Footer */
+        .sql-console {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 0.85rem 2rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.83rem;
+            border-top: 3px solid var(--primary-light);
+        }
+        .sql-console .label { color: #94a3b8; font-weight: bold; margin-right: 0.5rem; }
+        .sql-console .trigger-alert { color: #4ade80; display: block; margin-top: 3px; }
+
+        /* Cursor Output Box */
+        .cursor-box {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.84rem;
+            line-height: 1.6;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <h1>University Library Management System (ULMS)</h1>
+        <p>Oracle SQL &amp; PL/SQL Relational Database Interface | 14 Normalized Tables (3NF)</p>
+    </div>
+    <div class="db-badge">Connected: Oracle FreeSQL Schema (ULMS)</div>
+</header>
+
+<nav>
+    <button class="active" onclick="switchTab('dashboard', this)">Dashboard</button>
+    <button onclick="switchTab('courses', this)">Colleges &amp; Courses</button>
+    <button onclick="switchTab('copies', this)">Book Copies &amp; Branches</button>
+    <button onclick="switchTab('loans', this)">Loans &amp; Trigger Demo</button>
+    <button onclick="switchTab('members', this)">Members, Fines &amp; Cursor</button>
+</nav>
+
+<main>
+    <!-- 1. DASHBOARD -->
+    <section id="dashboard" class="tab-content active">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span>Colleges</span>
+                <h2>9</h2>
+                <small>COLLEGES Table</small>
+            </div>
+            <div class="kpi-card">
+                <span>Academic Courses</span>
+                <h2 id="kpiCourses">55</h2>
+                <small>COURSES &rarr; BOOKS</small>
+            </div>
+            <div class="kpi-card">
+                <span>Reference Textbooks</span>
+                <h2>20</h2>
+                <small>20 Authors (BOOKS)</small>
+            </div>
+            <div class="kpi-card">
+                <span>Available Copies</span>
+                <h2 id="kpiAvail">7 / 10</h2>
+                <small>Auto-updated by Trigger</small>
+            </div>
+            <div class="kpi-card">
+                <span>Unpaid Fines</span>
+                <h2 id="kpiFines">70 SAR</h2>
+                <small>FINES &amp; PAYMENTS</small>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Database Architecture &amp; PL/SQL Objects Summary</h3>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Object Type</th>
+                            <th>Count</th>
+                            <th>Key Names / Examples</th>
+                            <th>Role in ULMS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Normalized Tables (3NF)</strong></td>
+                            <td>14</td>
+                            <td>AUTHORS, BOOKS, BOOK_COPIES, COLLEGES, COURSES, LOANS, FINES...</td>
+                            <td>Core relational storage with PK, FK, UNIQUE &amp; CHECK constraints</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database Views</strong></td>
+                            <td>5</td>
+                            <td>collegeCoursesBooksView, bookCopiesBranchView, finesPaymentsAuditView</td>
+                            <td>Pre-joined reporting views for simplified retrieval</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stored Procedures</strong></td>
+                            <td>14</td>
+                            <td>booksInsert, coursesInsert, loansInsert, displayActiveMembers</td>
+                            <td>Standardized data insertion &amp; row-by-row processing</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database Trigger</strong></td>
+                            <td>1</td>
+                            <td>trg_updateCopyStatusOnLoan (AFTER INSERT OR UPDATE ON LOANS)</td>
+                            <td>Automatically toggles BOOK_COPIES status (LOANED &harr; AVAILABLE)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stored Function</strong></td>
+                            <td>1</td>
+                            <td>getBranchDetails(pBranchID)</td>
+                            <td>Returns formatted branch location &amp; contact string</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. COLLEGES & COURSES -->
+    <section id="courses" class="tab-content">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Add New Course (Calls <code>coursesInsert</code> Procedure)</h3>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Course Code</label>
+                    <input type="text" id="newCourseCode" placeholder="e.g., CS-410">
+                </div>
+                <div class="form-group">
+                    <label>Course Name</label>
+                    <input type="text" id="newCourseName" placeholder="e.g., Cloud Computing">
+                </div>
+                <div class="form-group">
+                    <label>College</label>
+                    <select id="newCourseCollege">
+                        <option value="College of Engineering and Computer Science">College of Engineering and Computer Science</option>
+                        <option value="College of Science">College of Science</option>
+                        <option value="College of Medicine">College of Medicine</option>
+                        <option value="College of Pharmacy">College of Pharmacy</option>
+                        <option value="College of Nursing and Health Sciences">College of Nursing and Health Sciences</option>
+                        <option value="College of Business Administration">College of Business Administration</option>
+                        <option value="College of Sharia and Law">College of Sharia and Law</option>
+                        <option value="College of Arts and Humanities">College of Arts and Humanities</option>
+                        <option value="College of Architecture and Design">College of Architecture and Design</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assigned Textbook</label>
+                    <select id="newCourseBook">
+                        <option value="Computer Networks|Andrew S. Tanenbaum">Computer Networks (Tanenbaum)</option>
+                        <option value="Database System Concepts|Abraham Silberschatz">Database System Concepts (Silberschatz)</option>
+                        <option value="Operating System Concepts|Abraham Silberschatz">Operating System Concepts (Silberschatz)</option>
+                        <option value="Calculus: Early Transcendentals|James Stewart">Calculus: Early Transcendentals (Stewart)</option>
+                        <option value="Robbins & Cotran Pathologic Basis of Disease|Vinay Kumar">Pathologic Basis of Disease (Kumar)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="addCourse()">+ Add Course</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Academic Courses &amp; Prescribed Textbooks (<code>collegeCoursesBooksView</code>)</h3>
+                <div style="width: 300px;">
+                    <select id="collegeFilter" onchange="renderCourses()">
+                        <option value="ALL">All 9 Colleges (Showing Representative Courses)</option>
+                        <option value="College of Engineering and Computer Science">College of Engineering and Computer Science</option>
+                        <option value="College of Science">College of Science</option>
+                        <option value="College of Medicine">College of Medicine</option>
+                        <option value="College of Pharmacy">College of Pharmacy</option>
+                        <option value="College of Business Administration">College of Business Administration</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Name</th>
+                            <th>College</th>
+                            <th>Prescribed Textbook</th>
+                            <th>Author</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. BOOK COPIES & BRANCHES -->
+    <section id="copies" class="tab-content">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Physical Book Copies Across Branches (<code>bookCopiesBranchView</code>)</h3>
+                <div style="display:flex; gap:0.5rem;">
+                    <select id="statusFilter" onchange="renderCopies()" style="width:180px;">
+                        <option value="ALL">All Statuses (10)</option>
+                        <option value="AVAILABLE">AVAILABLE Only</option>
+                        <option value="UNAVAILABLE">Unavailable (Loaned/Reserved)</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="testBranchFunction()">Test getBranchDetails(1)</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Copy ID</th>
+                            <th>Barcode</th>
+                            <th>Book Title</th>
+                            <th>Branch Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="copiesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. LOANS & TRIGGER DEMO -->
+    <section id="loans" class="tab-content">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Issue New Book Loan (Fires <code>trg_updateCopyStatusOnLoan</code> Trigger)</h3>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Select Available Book Copy</label>
+                    <select id="loanCopySelect"></select>
+                </div>
+                <div class="form-group">
+                    <label>Select Active Member</label>
+                    <select id="loanMemberSelect">
+                        <option value="Ibrahim Masloum Al Siwar (202509601)">Ibrahim Masloum Al Siwar (202509601)</option>
+                        <option value="Mansour Hassan Asiri (202508552)">Mansour Hassan Asiri (202508552)</option>
+                        <option value="Dr. Ahmed Ali Al Zahrani (10045210)">Dr. Ahmed Ali Al Zahrani (10045210)</option>
+                        <option value="Sara Khalid Al Otaibi (202507314)">Sara Khalid Al Otaibi (202507314)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="loanDueDate" value="2026-12-30">
+                </div>
+                <button class="btn btn-success" onclick="issueLoan()">Issue New Loan</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Active &amp; Historical Loans (<code>memberLoansView</code>)</h3>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Loan ID</th>
+                            <th>Copy ID</th>
+                            <th>Book Title</th>
+                            <th>Member Name</th>
+                            <th>Due Date</th>
+                            <th>Loan Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loansTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. MEMBERS, FINES & CURSOR -->
+    <section id="members" class="tab-content">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Fines &amp; Payments Audit (<code>finesPaymentsAuditView</code>)</h3>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fine ID</th>
+                            <th>Member</th>
+                            <th>Amount (SAR)</th>
+                            <th>Status</th>
+                            <th>Receipt No</th>
+                            <th>Payment Method</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="finesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>PL/SQL Explicit Cursor Demo (<code>displayActiveMembers</code>)</h3>
+                <button class="btn btn-primary" onclick="runCursor()">&#9654; Run Cursor Procedure</button>
+            </div>
+            <p style="font-size:0.88rem; color:var(--muted);">Iterates row-by-row through <code>MEMBERS WHERE status = 'ACTIVE'</code> and outputs records to DBMS_OUTPUT:</p>
+            <div id="cursorOutput" class="cursor-box"></div>
+        </div>
+    </section>
+</main>
+
+<div class="sql-console">
+    <div><span class="label">LIVE SQL LOG:</span> <span id="sqlCommand">SELECT * FROM collegeCoursesBooksView;</span></div>
+    <span id="triggerMessage" class="trigger-alert">System Ready: 14 Tables, 5 Views, 14 Procedures, 1 Trigger &amp; 1 Function active.</span>
+</div>
+
+<script>
+    // Initial Realistic Data matching ULMS_Database.sql
+    let courses = [
+        { id: 1, code: 'COMP-111', name: 'Introduction to Programming', college: 'College of Engineering and Computer Science', book: 'Introduction to Java Programming', author: 'Y. Daniel Liang' },
+        { id: 2, code: 'CS-211', name: 'Database Systems', college: 'College of Engineering and Computer Science', book: 'Database System Concepts', author: 'Abraham Silberschatz' },
+        { id: 3, code: 'NET-313', name: 'Computer Networks', college: 'College of Engineering and Computer Science', book: 'Computer Networks', author: 'Andrew S. Tanenbaum' },
+        { id: 4, code: 'CS-321', name: 'Operating Systems', college: 'College of Engineering and Computer Science', book: 'Operating System Concepts', author: 'Abraham Silberschatz' },
+        { id: 5, code: 'MATH-234', name: 'Calculus 2', college: 'College of Science', book: 'Calculus: Early Transcendentals', author: 'James Stewart' },
+        { id: 6, code: 'PHYS-101', name: 'General Physics 1', college: 'College of Science', book: 'University Physics with Modern Physics', author: 'Hugh D. Young' },
+        { id: 7, code: 'MED-201', name: 'Human Anatomy', college: 'College of Medicine', book: 'Clinically Oriented Anatomy', author: 'Keith L. Moore' },
+        { id: 8, code: 'PHAR-301', name: 'Pharmacology 1', college: 'College of Pharmacy', book: 'Basic and Clinical Pharmacology', author: 'Bertram G. Katzung' },
+        { id: 9, code: 'BUS-101', name: 'Principles of Management', college: 'College of Business Administration', book: 'Principles of Management', author: 'Stephen P. Robbins' }
+    ];
+
+    let copies = [
+        { id: 5001, barcode: 'BC-1001-01', title: 'Database System Concepts', branch: 'Central Library - Main Campus', status: 'AVAILABLE' },
+        { id: 5002, barcode: 'BC-1002-01', title: 'Computer Networks', branch: 'Engineering and CS Library', status: 'LOANED' },
+        { id: 5003, barcode: 'BC-1003-01', title: 'Operating System Concepts', branch: 'Engineering and CS Library', status: 'LOANED' },
+        { id: 5004, barcode: 'BC-1004-01', title: 'Introduction to Java Programming', branch: 'Engineering and CS Library', status: 'RESERVED' },
+        { id: 5005, barcode: 'BC-1005-01', title: 'Software Engineering', branch: 'Engineering and CS Library', status: 'AVAILABLE' },
+        { id: 5006, barcode: 'BC-1008-01', title: 'Calculus: Early Transcendentals', branch: 'Science Library', status: 'AVAILABLE' },
+        { id: 5007, barcode: 'BC-1011-01', title: 'Clinically Oriented Anatomy', branch: 'Medical Sciences Library', status: 'AVAILABLE' },
+        { id: 5008, barcode: 'BC-1013-01', title: 'Basic and Clinical Pharmacology', branch: 'Medical Sciences Library', status: 'AVAILABLE' },
+        { id: 5009, barcode: 'BC-1015-01', title: 'Principles of Management', branch: 'Central Library - Main Campus', status: 'AVAILABLE' },
+        { id: 5010, barcode: 'BC-1006-01', title: 'Digital Design', branch: 'Engineering and CS Library', status: 'MAINTENANCE' }
+    ];
+
+    let loans = [
+        { id: 7001, copyId: 5001, title: 'Database System Concepts', member: 'Ibrahim Masloum Al Siwar', due: '2026-11-15', status: 'RETURNED' },
+        { id: 7002, copyId: 5002, title: 'Computer Networks', member: 'Mansour Hassan Asiri', due: '2026-12-25', status: 'ACTIVE' },
+        { id: 7003, copyId: 5003, title: 'Operating System Concepts', member: 'Abdullah Mohammed Al Harbi', due: '2026-12-01', status: 'OVERDUE' }
+    ];
+
+    let fines = [
+        { id: 8001, member: 'Ibrahim Masloum Al Siwar', amount: 25, status: 'PAID', receipt: 'REC-2026-009501', method: 'MADA' },
+        { id: 8002, member: 'Abdullah Mohammed Al Harbi', amount: 70, status: 'UNPAID', receipt: '-', method: '-' }
+    ];
+
+    let totalCourseCount = 55;
+
+    function logSQL(sql, note = '') {
+        document.getElementById('sqlCommand').textContent = sql;
+        document.getElementById('triggerMessage').textContent = note;
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function updateKPIs() {
+        const availCount = copies.filter(c => c.status === 'AVAILABLE').length;
+        document.getElementById('kpiAvail').textContent = `${availCount} / ${copies.length}`;
+        document.getElementById('kpiCourses').textContent = totalCourseCount;
+        const unpaidTotal = fines.filter(f => f.status === 'UNPAID').reduce((sum, f) => sum + f.amount, 0);
+        document.getElementById('kpiFines').textContent = `${unpaidTotal} SAR`;
+    }
+
+    // Render Courses
+    function renderCourses() {
+        const filter = document.getElementById('collegeFilter').value;
+        const tbody = document.getElementById('coursesTableBody');
+        const filtered = filter === 'ALL' ? courses : courses.filter(c => c.college === filter);
+        tbody.innerHTML = filtered.map(c => `
+            <tr>
+                <td><strong>${c.code}</strong></td>
+                <td>${c.name}</td>
+                <td>${c.college}</td>
+                <td>${c.book}</td>
+                <td>${c.author}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id}, '${c.code}')">Delete</button></td>
+            </tr>
+        `).join('');
+        logSQL(filter === 'ALL'
+            ? "SELECT * FROM collegeCoursesBooksView;"
+            : `SELECT * FROM collegeCoursesBooksView WHERE College = '${filter}';`,
+            `Returned ${filtered.length} matching records from collegeCoursesBooksView.`);
+    }
+
+    function addCourse() {
+        const code = document.getElementById('newCourseCode').value.trim();
+        const name = document.getElementById('newCourseName').value.trim();
+        const college = document.getElementById('newCourseCollege').value;
+        const [book, author] = document.getElementById('newCourseBook').value.split('|');
+        if (!code || !name) { alert('Please enter both Course Code and Course Name.'); return; }
+
+        const newId = Date.now();
+        courses.unshift({ id: newId, code, name, college, book, author });
+        totalCourseCount++;
+        document.getElementById('newCourseCode').value = '';
+        document.getElementById('newCourseName').value = '';
+        renderCourses();
+        updateKPIs();
+        logSQL(`EXEC coursesInsert(${newId}, '${code}', '${name}', ...); COMMIT;`,
+            `Procedure coursesInsert executed successfully. Total courses updated to ${totalCourseCount}.`);
+    }
+
+    function deleteCourse(id, code) {
+        courses = courses.filter(c => c.id !== id);
+        totalCourseCount--;
+        renderCourses();
+        updateKPIs();
+        logSQL(`DELETE FROM COURSES WHERE courseCode = '${code}'; COMMIT;`,
+            `Record '${code}' deleted from COURSES table.`);
+    }
+
+    // Render Book Copies
+    function renderCopies() {
+        const filter = document.getElementById('statusFilter').value;
+        const tbody = document.getElementById('copiesTableBody');
+        let filtered = copies;
+        if (filter === 'AVAILABLE') filtered = copies.filter(c => c.status === 'AVAILABLE');
+        if (filter === 'UNAVAILABLE') filtered = copies.filter(c => c.status !== 'AVAILABLE');
+
+        tbody.innerHTML = filtered.map(c => `
+            <tr>
+                <td><strong>${c.id}</strong></td>
+                <td>${c.barcode}</td>
+                <td>${c.title}</td>
+                <td>${c.branch}</td>
+                <td><span class="badge badge-${c.status}">${c.status}</span></td>
+            </tr>
+        `).join('');
+
+        // Populate Loan Dropdown with AVAILABLE copies only
+        const availCopies = copies.filter(c => c.status === 'AVAILABLE');
+        document.getElementById('loanCopySelect').innerHTML = availCopies.map(c =>
+            `<option value="${c.id}">Copy #${c.id} - ${c.title} (${c.barcode})</option>`
+        ).join('');
+    }
+
+    function testBranchFunction() {
+        logSQL("SELECT getBranchDetails(1) AS branchDetails FROM dual;",
+            "Function Output: Branch ID: 1, Name: Central Library - Main Campus, Location: Al Maarefah Road, Jazan, Phone: 017-3295000");
+    }
+
+    // Render Loans & Trigger Simulation
+    function renderLoans() {
+        const tbody = document.getElementById('loansTableBody');
+        tbody.innerHTML = loans.map(l => `
+            <tr>
+                <td><strong>${l.id}</strong></td>
+                <td>#${l.copyId}</td>
+                <td>${l.title}</td>
+                <td>${l.member}</td>
+                <td>${l.due}</td>
+                <td><span class="badge badge-${l.status}">${l.status}</span></td>
+                <td>
+                    ${l.status !== 'RETURNED'
+                        ? `<button class="btn btn-warning btn-sm" onclick="returnBook(${l.id}, ${l.copyId})">Return Book</button>`
+                        : `<span style="color:var(--muted); font-size:0.8rem;">Completed</span>`}
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function issueLoan() {
+        const copyId = parseInt(document.getElementById('loanCopySelect').value);
+        const member = document.getElementById('loanMemberSelect').value;
+        const due = document.getElementById('loanDueDate').value;
+        if (!copyId) { alert('No AVAILABLE book copies left to loan!'); return; }
+
+        const copy = copies.find(c => c.id === copyId);
+        copy.status = 'LOANED'; // Trigger Effect!
+
+        const newLoanId = 7000 + loans.length + 1;
+        loans.unshift({ id: newLoanId, copyId, title: copy.title, member, due, status: 'ACTIVE' });
+
+        renderCopies();
+        renderLoans();
+        updateKPIs();
+        logSQL(`EXEC loansInsert(${newLoanId}, ${copyId}, ..., SYSDATE, '${due}', NULL, 'ACTIVE');`,
+            `TRIGGER FIRED (trg_updateCopyStatusOnLoan): Copy #${copyId} status automatically changed from AVAILABLE -> LOANED!`);
+    }
+
+    function returnBook(loanId, copyId) {
+        const loan = loans.find(l => l.id === loanId);
+        loan.status = 'RETURNED';
+
+        const copy = copies.find(c => c.id === copyId);
+        copy.status = 'AVAILABLE'; // Trigger Effect!
+
+        renderCopies();
+        renderLoans();
+        updateKPIs();
+        logSQL(`UPDATE LOANS SET returnDate = SYSDATE, loanStatus = 'RETURNED' WHERE loanID = ${loanId};`,
+            `TRIGGER FIRED (trg_updateCopyStatusOnLoan): Copy #${copyId} status automatically restored from LOANED -> AVAILABLE!`);
+    }
+
+    // Render Fines
+    function renderFines() {
+        const tbody = document.getElementById('finesTableBody');
+        tbody.innerHTML = fines.map(f => `
+            <tr>
+                <td><strong>${f.id}</strong></td>
+                <td>${f.member}</td>
+                <td>${f.amount} SAR</td>
+                <td><span class="badge badge-${f.status}">${f.status}</span></td>
+                <td>${f.receipt}</td>
+                <td>${f.method}</td>
+                <td>
+                    ${f.status === 'UNPAID'
+                        ? `<button class="btn btn-success btn-sm" onclick="payFine(${f.id})">Pay via MADA</button>`
+                        : `<span style="color:var(--accent); font-weight:600; font-size:0.8rem;">Settled</span>`}
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function payFine(fineId) {
+        const fine = fines.find(f => f.id === fineId);
+        fine.status = 'PAID';
+        fine.receipt = 'REC-2026-009502';
+        fine.method = 'MADA';
+        renderFines();
+        updateKPIs();
+        logSQL(`EXEC paymentsInsert(9002, ${fineId}, 4002, ${fine.amount}, SYSDATE, 'MADA', 'REC-2026-009502'); UPDATE FINES SET fineStatus = 'PAID' WHERE fineID = ${fineId};`,
+            `Fine #${fineId} settled via MADA. Receipt REC-2026-009502 generated.`);
+    }
+
+    // Cursor Demo
+    function runCursor() {
+        const box = document.getElementById('cursorOutput');
+        box.style.display = 'block';
+        box.innerHTML = `
+            <strong>DBMS_OUTPUT.PUT_LINE (Cursor: activeMemberCursor):</strong><br>
+            ----------------------------------------------------------------------------------------------------<br>
+            Member ID: 3001, Univ ID: 202509601, Name: Ibrahim Masloum Saleh Al Siwar, Type: STUDENT, Status: ACTIVE<br>
+            Member ID: 3002, Univ ID: 202508552, Name: Mansour Hassan Ali Asiri, Type: STUDENT, Status: ACTIVE<br>
+            Member ID: 3003, Univ ID: 10045210, Name: Dr. Ahmed Ali Al Zahrani, Type: FACULTY, Status: ACTIVE<br>
+            Member ID: 3004, Univ ID: 202507314, Name: Sara Khalid Al Otaibi, Type: RESEARCHER, Status: ACTIVE<br>
+            ----------------------------------------------------------------------------------------------------<br>
+            <em>PL/SQL procedure successfully completed (4 active rows fetched via explicit cursor).</em>
+        `;
+        logSQL("BEGIN displayActiveMembers; END;", "Cursor iterated through 4 ACTIVE members in MEMBERS table.");
+    }
+
+    // Initial Render
+    renderCourses();
+    renderCopies();
+    renderLoans();
+    renderFines();
+    updateKPIs();
+</script>
+
+</body>
+</html>
